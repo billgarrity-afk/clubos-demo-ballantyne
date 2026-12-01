@@ -164,6 +164,23 @@
   .tv-line { margin-top: 9px; margin-top: 2.5cqw; font: 600 italic 16px/1.16 var(--display); font-size: max(13px, 4.5cqw); text-wrap: pretty; overflow-wrap: anywhere; }
   .is-ghost { opacity: .42; }
 
+  /* ---------- how the suite TVs will show a Guess Who answer ---------- */
+  .gw .tv-in { gap: 14px; gap: 4cqw; padding: 16px; padding: 4.4cqw; }
+  .gw-pair { flex: none; display: flex; gap: 8px; gap: 2.2cqw; }
+  .gw-shot { width: 76px; width: 23cqw; }
+  .gw-photo {
+    aspect-ratio: 47 / 61; border-radius: 8px; border-radius: 2cqw; overflow: hidden;
+    display: grid; place-items: center; border: 1px solid var(--line); color: var(--cream-dim);
+    background: linear-gradient(165deg, #223040, #131C26);
+  }
+  .gw-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gw-photo svg { width: 44%; height: auto; }
+  .gw-photo .tv-mono { font-size: 34px; font-size: 10cqw; }
+  .gw-tag { margin-top: 5px; margin-top: 1.4cqw; text-align: center; font: 600 11px/1.2 var(--body); font-size: max(10px, 2.9cqw); color: var(--cream-dim); }
+  .gw .tv-name { font-size: 22px; font-size: 6.4cqw; }
+  .gw-when { margin-top: 6px; margin-top: 1.7cqw; font: 500 11px/1.25 var(--body); font-size: max(10px, 2.9cqw); color: var(--cream-dim); overflow-wrap: anywhere; }
+  .gw .tv-line { font-size: max(12px, 3.9cqw); }
+
   /* ---------- how the suite TVs will show a kudos ---------- */
   .kd-wrap { padding: 4px 3px 6px; }
   .kd {
@@ -289,7 +306,7 @@
     status: 'open', closes_at: '2026-12-12T04:59:59Z', is_test: true,
     departments: ['Golf Shop', 'Culinary', 'Member Services', 'Grounds', 'Racquets', 'Banquets', 'Aquatics'],
     languages: ['en', 'es'],
-    limits: { name: 60, dept: 60, line: 110, kudos: 180, caption: 90, max_kudos: 3, max_team: 3, max_bytes: 12582912 },
+    limits: { name: 60, dept: 60, line: 110, kudos: 180, caption: 90, max_kudos: 3, max_team: 3, max_guess: 2, era: 20, max_bytes: 12582912 },
   };
 
   // ---------------------------------------------------------------------
@@ -348,6 +365,26 @@
       team_caption: 'Caption',
       team_caption_ph: 'What’s happening here?',
       team_extra: 'Three photos is the limit. The first three were kept.',
+      heads_title: 'Department heads',
+      heads_sub: 'Two more parts are just for you: photos of your team’s year, and an old picture of you for Guess Who.',
+      heads_open: 'I’m a department head',
+      gw_title: 'Guess who',
+      gw_sub: 'For department heads. Send an old picture of yourself. On the night the room sees it first and gets a few seconds to guess. Then the answer goes up.',
+      gw_baby: 'Add a baby picture',
+      gw_baby_hint: 'A photo of the old photo works fine.',
+      gw_throwback: 'Add a throwback',
+      gw_throwback_hint: 'The 90s, if you have one. The funnier the better.',
+      gw_baby_name: 'Baby picture',
+      gw_throwback_name: 'Throwback',
+      gw_change: 'Change picture',
+      gw_preview: 'The answer, as the TVs will show it',
+      gw_then: 'Then',
+      gw_now: 'Now',
+      gw_need_now: 'Add your photo at the top, and the answer shows you now as well.',
+      gw_era: 'Year or age',
+      gw_era_ph_baby: '1985, or age 2',
+      gw_era_ph_throwback: '1994',
+      gw_caption_ph: 'Anything to say about it?',
       agree_title: 'One last thing',
       agree: 'The club may show what I’m sending at Staff Night and in the staff yearbook afterward.',
       agree_fine: 'The club looks at everything before it goes on a screen. Changed your mind later? Reply to the email this link came in, and it comes down.',
@@ -358,6 +395,8 @@
       sum_kudos_n: '{n} thank-yous',
       sum_team_1: '1 team photo',
       sum_team_n: '{n} team photos',
+      sum_guess_1: '1 Guess Who picture',
+      sum_guess_n: '{n} Guess Who pictures',
       send: 'Send to the club',
       e_name: 'Add your first and last name.',
       e_dept: 'Add your department.',
@@ -385,6 +424,8 @@
       r_kudos: 'A thank-you for {name}',
       r_team_1: '1 team photo for {dept}',
       r_team_n: '{n} team photos for {dept}',
+      r_guess_baby: 'Your baby picture for Guess Who',
+      r_guess_throwback: 'Your throwback for Guess Who',
       slip_stub: 'Reviewed by the club before anything goes on a screen.',
       again: 'Send something else',
       closed_title: 'The form is closed.',
@@ -449,6 +490,26 @@
       team_caption: 'Descripción',
       team_caption_ph: '¿Qué está pasando aquí?',
       team_extra: 'El límite es de tres fotos. Se guardaron las tres primeras.',
+      heads_title: 'Jefes de departamento',
+      heads_sub: 'Hay dos partes más solo para ti: fotos del año de tu equipo y una foto tuya de antes para Adivina quién.',
+      heads_open: 'Dirijo un departamento',
+      gw_title: 'Adivina quién',
+      gw_sub: 'Para jefes de departamento. Envía una foto tuya de antes. Esa noche todos la ven primero y tienen unos segundos para adivinar. Luego aparece la respuesta.',
+      gw_baby: 'Agregar una foto de bebé',
+      gw_baby_hint: 'Una foto de la foto impresa funciona bien.',
+      gw_throwback: 'Agregar una foto del recuerdo',
+      gw_throwback_hint: 'De los 90, si tienes una. Mientras más graciosa, mejor.',
+      gw_baby_name: 'Foto de bebé',
+      gw_throwback_name: 'Foto del recuerdo',
+      gw_change: 'Cambiar foto',
+      gw_preview: 'La respuesta, como se verá en las pantallas',
+      gw_then: 'Antes',
+      gw_now: 'Ahora',
+      gw_need_now: 'Agrega tu foto arriba y la respuesta también te mostrará ahora.',
+      gw_era: 'Año o edad',
+      gw_era_ph_baby: '1985, o 2 años',
+      gw_era_ph_throwback: '1994',
+      gw_caption_ph: '¿Algo que decir sobre ella?',
       agree_title: 'Una última cosa',
       agree: 'El club puede mostrar lo que envío en Staff Night y después en el anuario del personal.',
       agree_fine: 'El club revisa todo antes de mostrarlo en una pantalla. ¿Cambiaste de opinión? Responde al correo donde llegó este enlace y lo quitamos.',
@@ -459,6 +520,8 @@
       sum_kudos_n: '{n} agradecimientos',
       sum_team_1: '1 foto del equipo',
       sum_team_n: '{n} fotos del equipo',
+      sum_guess_1: '1 foto de Adivina quién',
+      sum_guess_n: '{n} fotos de Adivina quién',
       send: 'Enviar al club',
       e_name: 'Agrega tu nombre y apellido.',
       e_dept: 'Agrega tu departamento.',
@@ -486,6 +549,8 @@
       r_kudos: 'Un agradecimiento para {name}',
       r_team_1: '1 foto del equipo de {dept}',
       r_team_n: '{n} fotos del equipo de {dept}',
+      r_guess_baby: 'Tu foto de bebé para Adivina quién',
+      r_guess_throwback: 'Tu foto del recuerdo para Adivina quién',
       slip_stub: 'El club revisa todo antes de mostrarlo en una pantalla.',
       again: 'Enviar algo más',
       closed_title: 'El formulario está cerrado.',
@@ -586,8 +651,10 @@
     me: { photo: null, line: '' },
     kudos: [],                // { to, toDept, text }
     team: [],                 // { photo, caption }
+    guess: { baby: null, throwback: null },   // each: { photo, era, caption }
+    heads: SOURCE === 'heads' || store.get('sn.form.heads') === '1',   // show the department heads' parts
     agree: false,
-    busy: { me: false, team: false },
+    busy: { me: false, team: false, 'gw-baby': false, 'gw-throwback': false },
     notes: {},                // passing notes under a control: { me: 'small' | 'unreadable' ... }
     err: {},                  // what needs a look, by control id
     batch: null,
@@ -597,6 +664,9 @@
     sent: null,               // what the thank-you screen lists
   };
   const L = () => (S.form && S.form.limits) || DEMO_FORM.limits;
+  const GUESS = ['baby', 'throwback'];
+  const guessCount = () => GUESS.filter((type) => S.guess[type]).length;
+  if (SOURCE === 'heads') store.set('sn.form.heads', '1');
 
   function t(key, vars) {
     let s = (T[S.lang] && T[S.lang][key]) || T.en[key] || key;
@@ -762,6 +832,28 @@
     if (S.notes.team) say(t(S.notes.team));
   }
 
+  // An old picture for Guess Who: a baby picture or a throwback, one of each at most.
+  async function chooseGuess(type, input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const key = 'gw-' + type;
+    S.busy[key] = true; delete S.notes[key]; delete S.err.none;
+    render();
+    try {
+      const photo = await readPhoto(file);
+      const was = S.guess[type];
+      if (was) drop(was.photo);
+      S.guess[type] = { photo, era: was ? was.era : '', caption: was ? was.caption : '' };
+      if (photo.original) S.notes[key] = 'original'; else if (photo.small) S.notes[key] = 'small';
+    } catch (e) {
+      S.notes[key] = e.message === 'too_big' ? 'too_big' : 'unreadable';
+    }
+    S.busy[key] = false;
+    render(S.guess[type] ? key + '-change' : key + '-pick');
+    if (S.notes[key]) say(t(S.notes[key]));
+  }
+
   // ---------------------------------------------------------------------
   // Checking and sending
   // ---------------------------------------------------------------------
@@ -777,7 +869,7 @@
       if (tidy(k.to).length < 2) err['kd-to-' + i] = 'e_kd_to';
       if (tidy(k.text).length < 3) err['kd-text-' + i] = 'e_kd_text';
     });
-    if (!S.me.photo && !err.me && !kudosInPlay().length && !S.team.length) err.none = 'e_none';
+    if (!S.me.photo && !err.me && !kudosInPlay().length && !S.team.length && !guessCount()) err.none = 'e_none';
     if (!S.agree) err.agree = 'e_agree';
     return err;
   }
@@ -795,6 +887,8 @@
       me: S.me.photo ? { line: tidy(S.me.line), photo: photoOf(S.me.photo) } : null,
       kudos: kudosInPlay().map((k) => ({ to: tidy(k.to), to_dept: tidy(k.toDept), text: tidy(k.text) })),
       team: S.team.map((x) => ({ caption: tidy(x.caption), photo: photoOf(x.photo) })),
+      guess: GUESS.filter((type) => S.guess[type]).map((type) => ({
+        type, era: tidy(S.guess[type].era), caption: tidy(S.guess[type].caption), photo: photoOf(S.guess[type].photo) })),
     };
   }
 
@@ -821,6 +915,7 @@
     const entry = buildEntry();
     const files = { me: S.me.photo };
     S.team.forEach((x, i) => { files['team' + (i + 1)] = x.photo; });
+    GUESS.forEach((type) => { if (S.guess[type]) files[type] = S.guess[type].photo; });
     S.sending = { text: t('s_start'), part: 0 };
     render('send-text');
     say(t('s_start'));
@@ -836,6 +931,8 @@
         let receipt = await rpc('sn_form_begin', { ...args, p_entry: entry });
         if (!receipt.ok) return refused(receipt);
         S.locked = true;
+        // The server must be holding a place for every photo this page is about to send.
+        if (receipt.uploads.length !== Object.values(files).filter(Boolean).length) return refused({ error: 'incomplete' });
         for (let round = 0; round < 2 && !receipt.complete; round += 1) {
           const todo = receipt.uploads.filter((u) => !u.stored && files[u.slot]);
           const all = receipt.uploads.length;
@@ -899,6 +996,7 @@
       line: !!(S.me.photo && tidy(S.me.line)),
       kudos: kudosInPlay().map((k) => tidy(k.to)),
       team: S.team.length,
+      guess: GUESS.filter((type) => S.guess[type]),
     };
     clearItems();
     S.view = 'done';
@@ -910,9 +1008,11 @@
   function clearItems() {
     drop(S.me.photo);
     S.team.forEach((x) => drop(x.photo));
+    GUESS.forEach((type) => { if (S.guess[type]) drop(S.guess[type].photo); });
     S.me = { photo: null, line: '' };
     S.kudos = [];
     S.team = [];
+    S.guess = { baby: null, throwback: null };
     S.agree = false;
     S.batch = null;
     S.sending = null;
@@ -986,6 +1086,23 @@
     const mono = document.getElementById('tv-mono');
     if (mono) mono.textContent = initials(name) || '·';
     S.kudos.forEach((k, i) => refreshNote(i));
+    GUESS.forEach(refreshGuess);
+  }
+  // What goes under the name on a Guess Who answer: which picture it is, and when.
+  function guessWhen(type) {
+    const era = tidy(S.guess[type].era);
+    return t(type === 'baby' ? 'gw_baby_name' : 'gw_throwback_name') + (era ? ', ' + era : '');
+  }
+  function refreshGuess(type) {
+    if (!S.guess[type]) return;
+    ghost('gw-name-' + type, tidy(S.name), t('name_ghost'));
+    ghost('gw-dept-' + type, tidy(S.dept), t('dept_ghost'));
+    const mono = document.getElementById('gw-mono-' + type);
+    if (mono) mono.textContent = initials(S.name) || '·';
+    const when = document.getElementById('gw-when-' + type);
+    if (when) when.textContent = guessWhen(type);
+    const line = document.getElementById('gw-line-' + type);
+    if (line) line.textContent = tidy(S.guess[type].caption);
   }
   function refreshNote(i) {
     const k = S.kudos[i];
@@ -1006,6 +1123,8 @@
     if (k) parts.push(k === 1 ? t('sum_kudos_1') : t('sum_kudos_n', { n: k }));
     const m = S.team.length;
     if (m) parts.push(m === 1 ? t('sum_team_1') : t('sum_team_n', { n: m }));
+    const g = guessCount();
+    if (g) parts.push(g === 1 ? t('sum_guess_1') : t('sum_guess_n', { n: g }));
     return parts.length ? t('sum', { list: parts.join(', ') }) : t('sum_none');
   }
   function refreshSummary() {
@@ -1160,6 +1279,79 @@
         { busy: S.busy.team, many: room > 1, small: S.team.length > 0 }));
   }
 
+  // The small copy of the Guess Who answer: the old picture beside how they look now.
+  function guessPreview(type) {
+    const g = S.guess[type];
+    const name = tidy(S.name);
+    const dept = tidy(S.dept);
+    const now = S.me.photo;
+    return el('div', { class: 'tv gw', 'aria-hidden': 'true' }, el('div', { class: 'tv-in' },
+      el('div', { class: 'gw-pair' },
+        el('div', { class: 'gw-shot' },
+          el('div', { class: 'gw-photo' }, g.photo.url ? el('img', { src: g.photo.url, alt: '' }) : icon('image')),
+          el('p', { class: 'gw-tag', text: t('gw_then') })),
+        el('div', { class: 'gw-shot' },
+          el('div', { class: 'gw-photo' }, now && now.url ? el('img', { src: now.url, alt: '' }) : el('span', { class: 'tv-mono', id: 'gw-mono-' + type, text: initials(name) || '·' })),
+          el('p', { class: 'gw-tag', text: t('gw_now') }))),
+      el('div', { class: 'tv-text' },
+        el('p', { class: 'tv-name' + (name ? '' : ' is-ghost'), id: 'gw-name-' + type, text: name || t('name_ghost') }),
+        el('p', { class: 'tv-dept' + (dept ? '' : ' is-ghost'), id: 'gw-dept-' + type, text: dept || t('dept_ghost') }),
+        el('p', { class: 'gw-when', id: 'gw-when-' + type, text: guessWhen(type) }),
+        el('p', { class: 'tv-line', id: 'gw-line-' + type, text: tidy(g.caption) }))));
+  }
+
+  function guessItem(type) {
+    const g = S.guess[type];
+    const key = 'gw-' + type;
+    const label = t(type === 'baby' ? 'gw_baby_name' : 'gw_throwback_name');
+    return el('div', { class: 'item' },
+      el('div', { class: 'item-top' },
+        el('b', { text: label }),
+        el('button', { class: 'linkish', type: 'button', text: t('remove'), 'aria-label': t('remove') + ': ' + label,
+          onclick: () => { drop(g.photo); S.guess[type] = null; delete S.notes[key]; render(key + '-pick'); } })),
+      el('p', { class: 'prev-cap', text: t('gw_preview') }),
+      guessPreview(type),
+      S.notes[key] && el('p', { class: 'note-line', text: t(S.notes[key]) }),
+      !S.me.photo && el('p', { class: 'note-line', text: t('gw_need_now') }),
+      el('div', { class: 'acts' },
+        picker(key + '-change', t('gw_change'), '', 'camera', (input) => chooseGuess(type, input), { busy: S.busy[key], small: true })),
+      el('label', { class: 'lab', for: key + '-era' }, t('gw_era') + ' ', el('i', { text: t('optional') })),
+      el('input', { class: 'field', id: key + '-era', type: 'text', maxlength: L().era || 20, autocomplete: 'off',
+        placeholder: t(type === 'baby' ? 'gw_era_ph_baby' : 'gw_era_ph_throwback'), value: g.era,
+        oninput: (e) => { g.era = e.target.value; refreshGuess(type); } }),
+      el('label', { class: 'lab', for: key + '-cap' }, t('team_caption') + ' ', el('i', { text: t('optional') })),
+      el('input', { class: 'field', id: key + '-cap', type: 'text', maxlength: L().caption, autocomplete: 'off',
+        placeholder: t('gw_caption_ph'), value: g.caption,
+        oninput: (e) => { g.caption = e.target.value; count(key + '-count', g.caption, L().caption); refreshGuess(type); } }),
+      el('div', { class: 'under' }, el('span'), counter(key + '-count', g.caption, L().caption)));
+  }
+
+  function partGuess() {
+    const one = (type, label, hint) => {
+      const key = 'gw-' + type;
+      if (S.guess[type]) return guessItem(type);
+      return [
+        picker(key + '-pick', label, hint, 'camera', (input) => chooseGuess(type, input), { busy: S.busy[key] }),
+        S.notes[key] && el('p', { class: 'err', role: 'alert' }, icon('alert'), el('span', { text: t(S.notes[key]) })),
+      ];
+    };
+    return el('section', { class: 'part' },
+      el('h2', { text: t('gw_title') }),
+      el('p', { class: 'part-sub', text: t('gw_sub') }),
+      one('baby', t('gw_baby'), t('gw_baby_hint')),
+      one('throwback', t('gw_throwback'), t('gw_throwback_hint')));
+  }
+
+  // Team photos and Guess Who are for department heads. Everyone else sees one line.
+  function partHeadsDoor() {
+    return el('section', { class: 'part' },
+      el('h2', { text: t('heads_title') }),
+      el('p', { class: 'part-sub', text: t('heads_sub') }),
+      el('div', { class: 'acts' },
+        el('button', { class: 'quiet', type: 'button', id: 'heads-open',
+          onclick: () => { S.heads = true; store.set('sn.form.heads', '1'); render('team-pick'); } }, icon('plus'), t('heads_open'))));
+  }
+
   function partSend() {
     if (S.sending) {
       return el('section', { class: 'part send' },
@@ -1199,7 +1391,7 @@
         el('p', { class: 'hero-lede', text: t('hero_lede') }),
         date && el('p', { class: 'hero-due', text: t('due', { date }) })),
       el('fieldset', { disabled: (S.locked || !!S.sending) || null },
-        partYou(), partMe(), partKudos(), partTeam()),
+        partYou(), partMe(), partKudos(), S.heads ? [partTeam(), partGuess()] : partHeadsDoor()),
       partSend(),
       (DEMO || S.form.is_test) && el('p', { class: 'foot', text: t(DEMO ? 'demo_foot' : 'test_foot') }));
   }
@@ -1210,6 +1402,7 @@
     if (s.photo) rows.push(t(s.line ? 'r_photo_line' : 'r_photo'));
     s.kudos.forEach((name) => rows.push(t('r_kudos', { name })));
     if (s.team) rows.push(s.team === 1 ? t('r_team_1', { dept: s.dept }) : t('r_team_n', { n: s.team, dept: s.dept }));
+    (s.guess || []).forEach((type) => rows.push(t(type === 'baby' ? 'r_guess_baby' : 'r_guess_throwback')));
     return el('div', { class: 'shell' },
       bar(),
       el('div', { class: 'done' },
