@@ -7,5 +7,25 @@
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "staffnight.ballantyne.clubhousectv.com" }],
+      "destination": "/form",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/form",
+      "has": [{ "type": "host", "value": "staffnight.ballantyne.clubhousectv.com" }],
+      "destination": "/staffnight/form/index.html"
+    },
+    {
+      "source": "/form/",
+      "has": [{ "type": "host", "value": "staffnight.ballantyne.clubhousectv.com" }],
+      "destination": "/staffnight/form/index.html"
+    }
   ]
 }
