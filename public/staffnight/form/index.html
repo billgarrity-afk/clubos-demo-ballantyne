@@ -227,10 +227,9 @@
   .slip-cut::before { left: -12px; }
   .slip-cut::after { right: -12px; }
   .slip-stub { padding: 14px 20px 18px; font: 500 15px/1.4 var(--body); color: var(--ink-dim); }
-  .slip.is-new { animation: print .75s cubic-bezier(.2, .8, .2, 1) both; }
-  @keyframes print { from { transform: translateY(46px) rotate(-1.4deg); } to { transform: none; } }
+  .slip.is-new { animation: slip-in .75s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes slip-in { from { transform: translateY(46px) rotate(-1.4deg); } to { transform: none; } }
   .done .primary { margin-top: 26px; }
-  .done .acts { justify-content: center; }
 
   /* ---------- plain message screens ---------- */
   .message { padding: 60px 0 40px; }
@@ -241,17 +240,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
-  }
-
-  @media print {
-    body { background: #fff; color: #000; }
-    .no-print, .lang, .acts, .done .primary { display: none !important; }
-    .shell { max-width: none; padding: 0; }
-    .slip { box-shadow: none; border: 2px solid #000; animation: none; }
-    .slip-head { background: #fff; border-bottom: 2px solid #000; }
-    .slip-cut::before, .slip-cut::after { display: none; }
-    .bar-title, .done h1, .done-lede, .slip li, .slip-stub, .slip li svg { color: #000; }
-    .tag { color: #000; border-color: #000; }
   }
 </style>
 </head>
@@ -291,8 +279,6 @@
   const SOURCE = /^[a-z0-9-]{1,30}$/.test(params.get('s') || '') ? params.get('s') : null;
 
   const DEMO = !CONFIG.apiBase;
-  const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-  const CAN_PRINT = !FRAMED && typeof window.print === 'function';
   const STORAGE = CONFIG.apiBase.replace(/\/rest\/v1\/?$/, '') + '/storage/v1';
   const BUCKET = 'sn-inbox';
   const MAX_EDGE = 2400;        // longest side of a photo after the phone has shrunk it
@@ -401,7 +387,6 @@
       r_team_n: '{n} team photos for {dept}',
       slip_stub: 'Reviewed by the club before anything goes on a screen.',
       again: 'Send something else',
-      print: 'Print or save as PDF',
       closed_title: 'The form is closed.',
       closed_p: 'Photos and thank-yous were due {date}. If you missed it, reply to the email this link came in and ask the club.',
       closed_p_plain: 'It is no longer taking photos or thank-yous. If you missed it, reply to the email this link came in and ask the club.',
@@ -503,7 +488,6 @@
       r_team_n: '{n} fotos del equipo de {dept}',
       slip_stub: 'El club revisa todo antes de mostrarlo en una pantalla.',
       again: 'Enviar algo más',
-      print: 'Imprimir o guardar como PDF',
       closed_title: 'El formulario está cerrado.',
       closed_p: 'Las fotos y los agradecimientos se recibieron hasta el {date}. Si no alcanzaste, responde al correo donde llegó este enlace y pregunta al club.',
       closed_p_plain: 'Ya no recibe fotos ni agradecimientos. Si no alcanzaste, responde al correo donde llegó este enlace y pregunta al club.',
@@ -1237,8 +1221,7 @@
           el('div', { class: 'slip-cut' }),
           el('p', { class: 'slip-stub', text: t('slip_stub') })),
         el('button', { class: 'primary', type: 'button', id: 'again', text: t('again'),
-          onclick: () => { S.view = 'form'; render('me-pick'); window.scrollTo(0, 0); } }),
-        CAN_PRINT && el('div', { class: 'acts' }, el('button', { class: 'linkish', type: 'button', onclick: () => window.print(), text: t('print') }))),
+          onclick: () => { S.view = 'form'; render('me-pick'); window.scrollTo(0, 0); } })),
       (DEMO || (S.form && S.form.is_test)) && el('p', { class: 'foot', text: t(DEMO ? 'demo_foot' : 'test_foot') }));
   }
 
