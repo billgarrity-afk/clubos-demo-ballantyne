@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="robots" content="noindex">
+<title>Staff Night photos and kudos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: one narrow column for a thumb. The only loud things are the
+     two small previews that show a person exactly how the TVs will use what they send. */
+  :root {
+    color-scheme: dark;
+    --pitch: #101820;
+    --moss: #18222E;
+    --cream: #F5F7FA;
+    --cream-dim: rgba(245, 247, 250, .68);
+    --line: rgba(245, 247, 250, .18);
+    --gold: #0085CA;
+    --gold-text: #4DB1EA;   /* the accent on small type */
+    --gold-soft: rgba(0, 133, 202, .16);
+    --ink: #0E161E;
+    --ink-dim: rgba(14, 22, 30, .62);
+    --display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--pitch);
+    color: var(--cream);
+    font: 400 17px/1.5 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- page frame ---------- */
+  .shell {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 20px calc(44px + env(safe-area-inset-bottom));
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 38px; }
+  .bar-title { min-width: 0; font: 600 21px/1.1 var(--display); }
+  .tag {
+    display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--gold);
+    border-radius: 99px; color: var(--gold-text); font: 500 12px/1.4 var(--body); vertical-align: 2px;
+  }
+  .lang { flex: none; display: inline-flex; border: 1.5px solid var(--line); border-radius: 99px; overflow: hidden; }
+  .lang button { min-height: 36px; padding: 0 14px; border: 0; background: transparent; color: var(--cream-dim); font: 500 14px/1 var(--body); }
+  .lang button[aria-pressed="true"] { background: var(--cream); color: var(--pitch); }
+
+  .hero { padding: 30px 0 2px; }
+  .hero-where { font: 500 15px/1.4 var(--body); color: var(--cream-dim); text-wrap: balance; }
+  .hero-title {
+    margin-top: 10px;
+    font: 700 clamp(44px, 13.4vw, 66px)/.92 var(--display);
+    letter-spacing: -.012em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .hero-lede { margin-top: 18px; font: 400 18px/1.5 var(--body); max-width: 27em; }
+  .hero-due { margin-top: 14px; font: 500 15px/1.4 var(--body); color: var(--gold-text); }
+
+  /* ---------- the parts of the form ---------- */
+  .part { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .part h2 { font: 600 30px/1.05 var(--display); }
+  .part-sub { margin-top: 8px; font: 400 16px/1.5 var(--body); color: var(--cream-dim); max-width: 30em; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .is-locked fieldset { opacity: .5; pointer-events: none; }
+
+  .lab { display: block; margin-top: 18px; font: 600 15px/1.3 var(--body); }
+  .lab i { font-style: normal; font-weight: 400; color: var(--cream-dim); }
+  .field {
+    display: block; width: 100%; margin-top: 8px; padding: 0 16px; height: 56px;
+    border: 1.5px solid var(--line); border-radius: 16px; background: var(--moss);
+    font: 500 18px/1.2 var(--body); color: var(--cream);
+  }
+  .field::placeholder { color: rgba(245, 247, 250, .4); font-weight: 400; }
+  .field:focus { outline: none; border-color: var(--gold); }
+  .field.is-bad { border-color: var(--gold-text); }
+  select.field {
+    appearance: none; -webkit-appearance: none; padding-right: 46px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F7FA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 22px;
+  }
+  select.field:invalid, select.field.is-unset { color: rgba(245, 247, 250, .55); font-weight: 400; }
+  select.field option { color: #101820; }
+  textarea.field { height: auto; min-height: 96px; padding: 14px 16px; line-height: 1.4; font-weight: 400; resize: none; overflow: hidden; }
+  .under { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-top: 7px; }
+  .hint { font: 400 14px/1.45 var(--body); color: var(--cream-dim); }
+  .count { flex: none; margin-left: auto; font: 500 13px/1.45 var(--mono); color: var(--cream-dim); font-variant-numeric: tabular-nums; }
+  .err { display: flex; gap: 8px; align-items: flex-start; margin-top: 9px; font: 500 15px/1.4 var(--body); color: var(--gold-text); }
+  .err svg { flex: none; width: 19px; height: 19px; margin-top: 1px; }
+  .note-line { margin-top: 10px; font: 400 14.5px/1.45 var(--body); color: var(--cream-dim); }
+
+  .primary {
+    width: 100%; min-height: 60px; padding: 0 22px; border: 0; border-radius: 16px;
+    background: var(--gold); color: var(--pitch); font: 600 18.5px/1 var(--body);
+  }
+  .primary:disabled { opacity: .38; }
+  .quiet {
+    min-height: 48px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 14px;
+    background: transparent; color: var(--cream); font: 500 16px/1 var(--body);
+    display: inline-flex; align-items: center; gap: 9px;
+  }
+  .quiet svg { width: 18px; height: 18px; }
+  .linkish {
+    padding: 8px 0; border: 0; background: none; color: var(--cream-dim);
+    font: 500 15px/1.3 var(--body); text-decoration: underline; text-underline-offset: 3px;
+  }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; margin-top: 12px; }
+  .acts .pick { margin-top: 0; }
+
+  /* ---------- choosing a photo ---------- */
+  .pick {
+    position: relative; display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 16px; min-height: 76px;
+    border: 1.5px dashed rgba(245, 247, 250, .4); border-radius: 16px; background: var(--moss);
+  }
+  .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+  .pick:focus-within { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .pick-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--gold); color: var(--pitch); }
+  .pick-icon svg { width: 24px; height: 24px; }
+  .pick-text { min-width: 0; }
+  .pick-text b { display: block; font: 600 18px/1.25 var(--body); }
+  .pick-text span { display: block; margin-top: 2px; font: 400 14px/1.4 var(--body); color: var(--cream-dim); }
+  .pick.is-busy { opacity: .6; }
+  .pick.is-busy input { pointer-events: none; }
+  .pick.is-small { min-height: 56px; padding: 8px 14px; }
+  .pick.is-small .pick-icon { width: 38px; height: 38px; }
+  .pick.is-small .pick-icon svg { width: 20px; height: 20px; }
+
+  /* ---------- how the suite TVs will show a person ---------- */
+  .prev-cap { margin-top: 20px; font: 500 13.5px/1.3 var(--body); color: var(--cream-dim); }
+  .tv { container-type: inline-size; margin-top: 8px; }
+  .tv-in {
+    display: flex; align-items: center; gap: 18px; gap: 5cqw; aspect-ratio: 16 / 9; padding: 18px; padding: 5cqw;
+    border: 1.5px solid var(--line); border-radius: 16px;
+    background: linear-gradient(165deg, #1B2836, #121A24);
+  }
+  .tv-photo {
+    flex: none; width: 104px; width: 30cqw; aspect-ratio: 47 / 61; border-radius: 9px; border-radius: 2.4cqw; overflow: hidden;
+    display: grid; place-items: center; border: 1px solid var(--line);
+    background: linear-gradient(165deg, #223040, #131C26);
+  }
+  .tv-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tv-mono { font: 700 44px/1 var(--display); font-size: 13cqw; letter-spacing: -.02em; color: var(--gold); }
+  .tv-text { min-width: 0; }
+  .tv-name { font: 700 30px/1 var(--display); font-size: 8.4cqw; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+  .tv-dept { margin-top: 7px; margin-top: 1.9cqw; font: 600 12px/1.2 var(--body); font-size: max(11px, 3.2cqw); color: var(--gold-text); overflow-wrap: anywhere; }
+  .tv-line { margin-top: 9px; margin-top: 2.5cqw; font: 600 italic 16px/1.16 var(--display); font-size: max(13px, 4.5cqw); text-wrap: pretty; overflow-wrap: anywhere; }
+  .is-ghost { opacity: .42; }
+
+  /* ---------- how the suite TVs will show a kudos ---------- */
+  .kd-wrap { padding: 4px 3px 6px; }
+  .kd {
+    margin-top: 10px; border-radius: 16px; overflow: hidden; background: var(--cream); color: var(--ink);
+    transform: rotate(-1.2deg); box-shadow: 0 16px 32px rgba(0, 0, 0, .38);
+  }
+  .kd-head { padding: 9px 18px 8px; background: var(--gold); color: var(--pitch); font: 600 italic 18px/1.1 var(--display); }
+  .kd-quote { min-height: 92px; padding: 18px 18px 16px; font: 600 italic 24px/1.17 var(--display); text-wrap: pretty; overflow-wrap: anywhere; }
+  .kd-quote.is-ghost { opacity: 1; color: var(--ink-dim); }
+  .kd-cut { border-top: 2px dashed rgba(14, 22, 30, .3); }
+  .kd-sign { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 18px; padding: 12px 18px 14px; }
+  .kd-for { font: 600 15.5px/1.3 var(--body); overflow-wrap: anywhere; }
+  .kd-for span, .kd-from { font: 500 14px/1.3 var(--body); color: var(--ink-dim); overflow-wrap: anywhere; }
+  .item { margin-top: 18px; padding: 2px 16px 16px; border: 1.5px solid var(--line); border-radius: 18px; }
+  .item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .item-top b { font: 600 15px/1.3 var(--body); color: var(--cream-dim); }
+  .item-top .linkish { padding: 2px 0; }
+
+  /* ---------- team photos ---------- */
+  .tiles { display: grid; gap: 12px; margin-top: 16px; }
+  .tile { padding: 12px 12px 10px; border: 1.5px solid var(--line); border-radius: 16px; }
+  .tile-img { aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--moss); color: var(--cream-dim); }
+  .tile-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tile-img svg { width: 34px; height: 34px; }
+  .tile .lab { margin-top: 12px; font-size: 14px; }
+  .tile .field { height: 52px; margin-top: 6px; font-size: 17px; }
+  .tile .under { margin-top: 6px; }
+  .tile .linkish { padding: 4px 0; font-size: 14px; }
+  .tile .note-line { margin-top: 4px; }
+
+  /* ---------- agreeing and sending ---------- */
+  .agree { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; padding: 16px; border: 1.5px solid var(--line); border-radius: 16px; cursor: pointer; }
+  .agree.is-bad { border-color: var(--gold-text); }
+  .agree input { flex: none; width: 26px; height: 26px; margin: 0; accent-color: var(--gold); }
+  .agree span { font: 500 16.5px/1.42 var(--body); }
+  .sum { margin-top: 22px; font: 500 15px/1.45 var(--body); color: var(--cream-dim); }
+  .sum b { color: var(--cream); font-weight: 600; }
+  .send .primary { margin-top: 12px; }
+  .progress { margin-top: 22px; }
+  .progress p { font: 600 17px/1.4 var(--body); }
+  .meter { height: 8px; margin-top: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .meter i { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--gold); transition: width .25s ease; }
+  .trouble { margin-top: 22px; padding: 16px; border: 1.5px dashed var(--gold); border-radius: 16px; }
+  .trouble p { font: 500 16.5px/1.45 var(--body); }
+  .trouble .primary { margin-top: 14px; }
+  .trouble .linkish { display: block; margin: 8px auto 0; }
+  .foot { margin-top: 30px; font: 400 13.5px/1.5 var(--body); color: var(--cream-dim); }
+
+  /* ---------- thank you ---------- */
+  .done { padding-top: 34px; }
+  .done h1 { font: 700 clamp(44px, 13.4vw, 64px)/.94 var(--display); letter-spacing: -.012em; overflow-wrap: anywhere; text-wrap: balance; }
+  .done-lede { margin-top: 16px; font: 400 18px/1.5 var(--body); max-width: 26em; }
+  .slip { margin-top: 28px; border-radius: 20px; overflow: hidden; background: var(--cream); color: var(--ink); box-shadow: 0 22px 46px rgba(0, 0, 0, .38); }
+  .slip-head { padding: 12px 20px 11px; background: var(--gold); color: var(--pitch); font: 600 italic 21px/1.1 var(--display); }
+  .slip ul { padding: 8px 20px 10px; }
+  .slip li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font: 500 17px/1.35 var(--body); overflow-wrap: anywhere; }
+  .slip li + li { border-top: 1px solid rgba(14, 22, 30, .14); }
+  .slip li svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--gold); }
+  .slip-cut { position: relative; border-top: 2px dashed rgba(14, 22, 30, .3); }
+  .slip-cut::before, .slip-cut::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--pitch); }
+  .slip-cut::before { left: -12px; }
+  .slip-cut::after { right: -12px; }
+  .slip-stub { padding: 14px 20px 18px; font: 500 15px/1.4 var(--body); color: var(--ink-dim); }
+  .slip.is-new { animation: print .75s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes print { from { transform: translateY(46px) rotate(-1.4deg); } to { transform: none; } }
+  .done .primary { margin-top: 26px; }
+  .done .acts { justify-content: center; }
+
+  /* ---------- plain message screens ---------- */
+  .message { padding: 60px 0 40px; }
+  .message h1 { font: 700 44px/1 var(--display); text-wrap: balance; }
+  .message p { margin-top: 14px; font: 400 18px/1.5 var(--body); color: var(--cream-dim); max-width: 24em; }
+  .message .primary { margin-top: 24px; }
+  .loading { padding: 34vh 0; text-align: center; font: 600 italic 26px/1 var(--display); color: var(--cream-dim); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .no-print, .lang, .acts, .done .primary { display: none !important; }
+    .shell { max-width: none; padding: 0; }
+    .slip { box-shadow: none; border: 2px solid #000; animation: none; }
+    .slip-head { background: #fff; border-bottom: 2px solid #000; }
+    .slip-cut::before, .slip-cut::after { display: none; }
+    .bar-title, .done h1, .done-lede, .slip li, .slip-stub, .slip li svg { color: #000; }
+    .tag { color: #000; border-color: #000; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<noscript><p style="padding:24px;font:17px/1.5 system-ui">This form needs JavaScript. Please open the link in your phone's browser.</p></noscript>
+
+<script>
+(() => {
+  'use strict';
+
+  // =====================================================================
+  // SETUP. These three lines are the only thing to change for a real event.
+  //
+  //   apiBase   The Supabase project address followed by /rest/v1
+  //             e.g. 'https://abcdefgh.supabase.co/rest/v1'
+  //   apiKey    That project's publishable key. It is safe to ship: the
+  //             database only lets it call the form's own functions, and
+  //             add a photo at a place those functions have just issued.
+  //   eventId   The form row to fill, e.g. 'bcc-staff-night-2027'
+  //
+  // Leave apiBase empty and the page runs as a demo. Nothing is sent
+  // anywhere in demo mode.
+  // =====================================================================
+  const CONFIG = {
+    apiBase: 'https://wacpmyibhjefiukriwft.supabase.co/rest/v1',
+    apiKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
+    eventId: 'bcc-staff-night-2027',
+  };
+
+  const params = new URLSearchParams(location.search);
+  const LOCALHOST = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (LOCALHOST && params.get('api')) CONFIG.apiBase = params.get('api');      // test rigs only
+  if (/^[a-z0-9-]{1,60}$/.test(params.get('e') || '')) CONFIG.eventId = params.get('e'); // e.g. ?e=demo
+  // Each link can carry a tag saying who it was sent to: ?s=heads, ?s=staff.
+  const SOURCE = /^[a-z0-9-]{1,30}$/.test(params.get('s') || '') ? params.get('s') : null;
+
+  const DEMO = !CONFIG.apiBase;
+  const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  const CAN_PRINT = !FRAMED && typeof window.print === 'function';
+  const STORAGE = CONFIG.apiBase.replace(/\/rest\/v1\/?$/, '') + '/storage/v1';
+  const BUCKET = 'sn-inbox';
+  const MAX_EDGE = 2400;        // longest side of a photo after the phone has shrunk it
+  const HEIC = /\.(heic|heif)$/i;
+
+  const DEMO_FORM = {
+    id: 'demo', title: 'Staff Night', subtitle: 'Tuesday, January 5 at Bank of America Stadium',
+    status: 'open', closes_at: '2026-12-12T04:59:59Z', is_test: true,
+    departments: ['Golf Shop', 'Culinary', 'Member Services', 'Grounds', 'Racquets', 'Banquets', 'Aquatics'],
+    languages: ['en', 'es'],
+    limits: { name: 60, dept: 60, line: 110, kudos: 180, caption: 90, max_kudos: 3, max_team: 3, max_bytes: 12582912 },
+  };
+
+  // ---------------------------------------------------------------------
+  // Words. English and Spanish. A form shows Spanish only if its row in the
+  // database lists 'es' under languages.
+  // ---------------------------------------------------------------------
+  const T = {
+    en: {
+      page_title: 'Staff Night photos and kudos',
+      demo: 'Demo',
+      hero_title: 'See yourself on the big screen.',
+      hero_lede: 'On Staff Night the stadium screens belong to our team. Add your photo, thank a coworker, or share your department’s year. It takes about two minutes.',
+      due: 'Open through {date}.',
+      you: 'You',
+      name: 'First and last name',
+      dept: 'Department',
+      dept_choose: 'Choose your department',
+      dept_other: 'Other',
+      dept_yours: 'Your department',
+      optional: '(optional)',
+      me_title: 'Your photo',
+      me_sub: 'It runs on the suite TVs with your name and department. Pick one where you’re easy to see.',
+      me_add: 'Add your photo',
+      me_add_hint: 'From your camera roll, or take one now.',
+      me_change: 'Change photo',
+      remove: 'Remove',
+      busy: 'Getting your photo ready…',
+      preview: 'How it will look on the TVs',
+      line: 'A line about your year',
+      line_hint: 'A favorite moment, something you’re proud of, or what you like about working here.',
+      line_ghost: 'Your line shows here.',
+      name_ghost: 'Your name',
+      dept_ghost: 'Your department',
+      small: 'This photo is small. It may look soft on a big screen.',
+      original: 'Photo added. It can’t be previewed here, but the club can use it.',
+      unreadable: 'That file couldn’t be read as a photo. Try a different one.',
+      too_big: 'That photo is too large to send. Try a different one.',
+      kd_title: 'Thank a coworker',
+      kd_sub: 'A short thank-you to someone who made your year better. It shows on the TVs with both your names.',
+      kd_start: 'Write a thank-you',
+      kd_more: 'Add another thank-you',
+      kd_n: 'Thank-you {n}',
+      kd_to: 'Who is it for?',
+      kd_to_dept: 'Their department',
+      kd_text: 'Your thank-you',
+      kd_head: 'Thank you',
+      kd_ghost: 'Your thank-you shows here.',
+      kd_for: 'For {name}',
+      kd_for_ghost: 'For your coworker',
+      kd_from: 'from {name}',
+      team_title: 'Your team’s year',
+      team_sub: 'For department heads. Up to three photos of your team from this year: an event, a big day, a good laugh.',
+      team_add: 'Add team photos',
+      team_add_more: 'Add another team photo',
+      team_add_hint: 'Up to three.',
+      team_caption: 'Caption',
+      team_caption_ph: 'What’s happening here?',
+      team_extra: 'Three photos is the limit. The first three were kept.',
+      agree_title: 'One last thing',
+      agree: 'The club may show what I’m sending at Staff Night and in the staff yearbook afterward.',
+      agree_fine: 'The club looks at everything before it goes on a screen. Changed your mind later? Reply to the email this link came in, and it comes down.',
+      sum: 'Sending: {list}',
+      sum_none: 'Nothing added yet.',
+      sum_photo: 'your photo',
+      sum_kudos_1: '1 thank-you',
+      sum_kudos_n: '{n} thank-yous',
+      sum_team_1: '1 team photo',
+      sum_team_n: '{n} team photos',
+      send: 'Send to the club',
+      e_name: 'Add your first and last name.',
+      e_dept: 'Add your department.',
+      e_none: 'Add a photo, a thank-you or team photos first.',
+      e_line: 'Add a photo to go with your line, or clear the line.',
+      e_kd_to: 'Who is this thank-you for?',
+      e_kd_text: 'Write a few words of thanks.',
+      e_agree: 'Tick the box so the club can show it.',
+      e_top: 'A few things need a look. They’re marked above.',
+      s_start: 'Getting ready…',
+      s_photo: 'Sending photo {n} of {of}…',
+      s_finish: 'Finishing up…',
+      f_network: 'That didn’t go through. Check your signal and try again. Nothing you entered is lost.',
+      f_slow: 'You’ve sent a lot in the last hour. Give it a little while, then try again.',
+      f_full: 'The form is full. Let the club know and they’ll make room.',
+      f_other: 'Something didn’t look right on our end. Try again in a moment.',
+      retry: 'Try again',
+      change: 'Change something first',
+      done_title: 'Thank you, {name}.',
+      done_title_plain: 'Thank you.',
+      done_lede: 'The club has it. Once it’s been looked over, it’s headed for the screens at Staff Night.',
+      slip_head: 'Received',
+      r_photo: 'Your photo',
+      r_photo_line: 'Your photo and your line',
+      r_kudos: 'A thank-you for {name}',
+      r_team_1: '1 team photo for {dept}',
+      r_team_n: '{n} team photos for {dept}',
+      slip_stub: 'Reviewed by the club before anything goes on a screen.',
+      again: 'Send something else',
+      print: 'Print or save as PDF',
+      closed_title: 'The form is closed.',
+      closed_p: 'Photos and thank-yous were due {date}. If you missed it, reply to the email this link came in and ask the club.',
+      closed_p_plain: 'It is no longer taking photos or thank-yous. If you missed it, reply to the email this link came in and ask the club.',
+      nolink_title: 'This link isn’t working.',
+      nolink_p: 'Open the link from the club’s email again. If it still doesn’t work, reply to that email.',
+      offline_title: 'Can’t connect.',
+      offline_p: 'Check your signal, then try again.',
+      loading: 'One moment…',
+      demo_foot: 'Demo. Nothing you enter here is sent anywhere.',
+      test_foot: 'Rehearsal form. Nothing sent here goes on a screen.',
+    },
+    es: {
+      page_title: 'Staff Night: fotos y agradecimientos',
+      demo: 'Demo',
+      hero_title: 'Mírate en la pantalla grande.',
+      hero_lede: 'En Staff Night, las pantallas del estadio son de nuestro equipo. Agrega tu foto, agradece a un compañero o comparte el año de tu departamento. Toma unos dos minutos.',
+      due: 'Abierto hasta el {date}.',
+      you: 'Tú',
+      name: 'Nombre y apellido',
+      dept: 'Departamento',
+      dept_choose: 'Elige tu departamento',
+      dept_other: 'Otro',
+      dept_yours: 'Tu departamento',
+      optional: '(opcional)',
+      me_title: 'Tu foto',
+      me_sub: 'Aparece en las pantallas de la suite con tu nombre y departamento. Elige una donde se te vea bien.',
+      me_add: 'Agregar tu foto',
+      me_add_hint: 'De tu galería, o toma una ahora.',
+      me_change: 'Cambiar foto',
+      remove: 'Quitar',
+      busy: 'Preparando tu foto…',
+      preview: 'Así se verá en las pantallas',
+      line: 'Una frase sobre tu año',
+      line_hint: 'Un momento favorito, algo que te enorgullece o lo que te gusta de trabajar aquí.',
+      line_ghost: 'Tu frase aparece aquí.',
+      name_ghost: 'Tu nombre',
+      dept_ghost: 'Tu departamento',
+      small: 'Esta foto es pequeña. Puede verse borrosa en una pantalla grande.',
+      original: 'Foto agregada. No se puede mostrar aquí, pero el club puede usarla.',
+      unreadable: 'No se pudo leer ese archivo como foto. Prueba con otra.',
+      too_big: 'Esa foto es demasiado grande para enviarla. Prueba con otra.',
+      kd_title: 'Agradece a un compañero',
+      kd_sub: 'Un agradecimiento corto para alguien que hizo mejor tu año. Aparece en las pantallas con los nombres de los dos.',
+      kd_start: 'Escribir un agradecimiento',
+      kd_more: 'Agregar otro agradecimiento',
+      kd_n: 'Agradecimiento {n}',
+      kd_to: '¿Para quién es?',
+      kd_to_dept: 'Su departamento',
+      kd_text: 'Tu agradecimiento',
+      kd_head: 'Gracias',
+      kd_ghost: 'Tu agradecimiento aparece aquí.',
+      kd_for: 'Para {name}',
+      kd_for_ghost: 'Para tu compañero',
+      kd_from: 'de {name}',
+      team_title: 'El año de tu equipo',
+      team_sub: 'Para jefes de departamento. Hasta tres fotos de tu equipo de este año: un evento, un gran día, una buena risa.',
+      team_add: 'Agregar fotos del equipo',
+      team_add_more: 'Agregar otra foto del equipo',
+      team_add_hint: 'Hasta tres.',
+      team_caption: 'Descripción',
+      team_caption_ph: '¿Qué está pasando aquí?',
+      team_extra: 'El límite es de tres fotos. Se guardaron las tres primeras.',
+      agree_title: 'Una última cosa',
+      agree: 'El club puede mostrar lo que envío en Staff Night y después en el anuario del personal.',
+      agree_fine: 'El club revisa todo antes de mostrarlo en una pantalla. ¿Cambiaste de opinión? Responde al correo donde llegó este enlace y lo quitamos.',
+      sum: 'Vas a enviar: {list}',
+      sum_none: 'Todavía no has agregado nada.',
+      sum_photo: 'tu foto',
+      sum_kudos_1: '1 agradecimiento',
+      sum_kudos_n: '{n} agradecimientos',
+      sum_team_1: '1 foto del equipo',
+      sum_team_n: '{n} fotos del equipo',
+      send: 'Enviar al club',
+      e_name: 'Agrega tu nombre y apellido.',
+      e_dept: 'Agrega tu departamento.',
+      e_none: 'Primero agrega una foto, un agradecimiento o fotos del equipo.',
+      e_line: 'Agrega una foto para acompañar tu frase, o borra la frase.',
+      e_kd_to: '¿Para quién es este agradecimiento?',
+      e_kd_text: 'Escribe unas palabras de agradecimiento.',
+      e_agree: 'Marca la casilla para que el club pueda mostrarlo.',
+      e_top: 'Hay algunas cosas por revisar. Están marcadas arriba.',
+      s_start: 'Preparando…',
+      s_photo: 'Enviando foto {n} de {of}…',
+      s_finish: 'Terminando…',
+      f_network: 'No se pudo enviar. Revisa tu señal e inténtalo de nuevo. No se perdió nada de lo que escribiste.',
+      f_slow: 'Has enviado mucho en la última hora. Espera un poco e inténtalo de nuevo.',
+      f_full: 'El formulario está lleno. Avisa al club y harán espacio.',
+      f_other: 'Algo no salió bien de nuestro lado. Inténtalo de nuevo en un momento.',
+      retry: 'Intentar de nuevo',
+      change: 'Cambiar algo primero',
+      done_title: 'Gracias, {name}.',
+      done_title_plain: 'Gracias.',
+      done_lede: 'El club ya lo tiene. Cuando lo revisen, va camino a las pantallas de Staff Night.',
+      slip_head: 'Recibido',
+      r_photo: 'Tu foto',
+      r_photo_line: 'Tu foto y tu frase',
+      r_kudos: 'Un agradecimiento para {name}',
+      r_team_1: '1 foto del equipo de {dept}',
+      r_team_n: '{n} fotos del equipo de {dept}',
+      slip_stub: 'El club revisa todo antes de mostrarlo en una pantalla.',
+      again: 'Enviar algo más',
+      print: 'Imprimir o guardar como PDF',
+      closed_title: 'El formulario está cerrado.',
+      closed_p: 'Las fotos y los agradecimientos se recibieron hasta el {date}. Si no alcanzaste, responde al correo donde llegó este enlace y pregunta al club.',
+      closed_p_plain: 'Ya no recibe fotos ni agradecimientos. Si no alcanzaste, responde al correo donde llegó este enlace y pregunta al club.',
+      nolink_title: 'Este enlace no funciona.',
+      nolink_p: 'Abre de nuevo el enlace del correo del club. Si sigue sin funcionar, responde a ese correo.',
+      offline_title: 'No hay conexión.',
+      offline_p: 'Revisa tu señal e inténtalo de nuevo.',
+      loading: 'Un momento…',
+      demo_foot: 'Demo. Nada de lo que escribas aquí se envía.',
+      test_foot: 'Formulario de ensayo. Nada de lo que se envíe aquí aparece en una pantalla.',
+    },
+  };
+
+  // ---------------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------------
+  const app = document.getElementById('app');
+  const live = document.getElementById('live');
+
+  const ICONS = {
+    camera: '<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/>',
+    photos: '<rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/><path d="M3 15l4-4 4 4 2.5-2.5L17 16"/>',
+    pen: '<path d="M4 20l1-4.5L16.5 4a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19z"/><path d="M14.5 6l3.5 3.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
+  };
+  function icon(name) {
+    const span = document.createElement('span');
+    span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+    return span.firstChild;
+  }
+
+  function el(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    let value;
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v === false || v === null || v === undefined) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k === 'value') value = v;
+        else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v);
+        else if (v === true) node.setAttribute(k, '');
+        else node.setAttribute(k, v);
+      }
+    }
+    for (const kid of kids.flat(3)) {
+      if (kid === false || kid === null || kid === undefined) continue;
+      node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    if (value !== undefined) node.value = value;
+    return node;
+  }
+
+  const memory = {};
+  const store = {
+    get(k) { try { const v = window.localStorage.getItem(k); return v === null ? (k in memory ? memory[k] : null) : v; } catch (e) { return k in memory ? memory[k] : null; } },
+    set(k, v) { memory[k] = v; try { window.localStorage.setItem(k, v); } catch (e) { /* private mode: keep it in memory */ } },
+  };
+
+  function hex(n) {
+    const bytes = new Uint8Array(n);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  // The same private token the phone game uses, so one phone is one identity.
+  function deviceToken() {
+    let t = store.get('sn.device');
+    if (!t || t.length < 32) { t = hex(16); store.set('sn.device', t); }
+    return t;
+  }
+  function newBatch() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const h = hex(16);
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+  }
+  const tidy = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function say(text) { live.textContent = ''; setTimeout(() => { live.textContent = text; }, 30); }
+  // A text box is as tall as what is in it, so nothing typed is hidden.
+  function grow(node) { node.style.height = 'auto'; node.style.height = (node.scrollHeight + 3) + 'px'; }
+
+  // ---------------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------------
+  const saved = (() => { try { return JSON.parse(store.get('sn.form.me') || '{}') || {}; } catch (e) { return {}; } })();
+  const S = {
+    view: 'loading',          // loading | form | done | closed | nolink | offline
+    form: null,
+    lang: 'en',
+    name: typeof saved.name === 'string' ? saved.name.slice(0, 60) : '',
+    dept: typeof saved.dept === 'string' ? saved.dept.slice(0, 60) : '',
+    deptOther: false,
+    me: { photo: null, line: '' },
+    kudos: [],                // { to, toDept, text }
+    team: [],                 // { photo, caption }
+    agree: false,
+    busy: { me: false, team: false },
+    notes: {},                // passing notes under a control: { me: 'small' | 'unreadable' ... }
+    err: {},                  // what needs a look, by control id
+    batch: null,
+    sending: null,            // { text, part }
+    locked: false,            // true once the server holds this send
+    trouble: null,            // a message after a send that did not finish
+    sent: null,               // what the thank-you screen lists
+  };
+  const L = () => (S.form && S.form.limits) || DEMO_FORM.limits;
+
+  function t(key, vars) {
+    let s = (T[S.lang] && T[S.lang][key]) || T.en[key] || key;
+    if (vars) for (const k of Object.keys(vars)) s = s.split(`{${k}}`).join(vars[k]);
+    return s;
+  }
+  function closingDate() {
+    if (!S.form || !S.form.closes_at) return '';
+    try {
+      return new Intl.DateTimeFormat(S.lang === 'es' ? 'es-US' : 'en-US',
+        { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' }).format(new Date(S.form.closes_at));
+    } catch (e) { return ''; }
+  }
+  function languages() {
+    const list = (S.form && Array.isArray(S.form.languages) ? S.form.languages : ['en']).filter((l) => T[l]);
+    return list.length ? list : ['en'];
+  }
+  function pickLanguage() {
+    const allowed = languages();
+    const asked = params.get('lang');
+    const kept = store.get('sn.lang');
+    const phone = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    S.lang = [asked, kept, phone, 'en'].find((l) => l && allowed.includes(l)) || allowed[0];
+  }
+  function setLanguage(l) {
+    S.lang = l;
+    store.set('sn.lang', l);
+    render('lang-' + l);
+  }
+
+  // ---------------------------------------------------------------------
+  // Talking to the server
+  // ---------------------------------------------------------------------
+  async function rpcOnce(fn, args) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const headers = { 'content-type': 'application/json' };
+      if (CONFIG.apiKey) { headers.apikey = CONFIG.apiKey; headers.authorization = 'Bearer ' + CONFIG.apiKey; }
+      const res = await fetch(CONFIG.apiBase + '/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args), signal: ctl.signal });
+      if (!res.ok) throw new Error('http ' + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  // Every call here is safe to repeat: asking twice gives the same answer.
+  async function rpc(fn, args) {
+    let last;
+    for (const pause of [0, 700, 1800]) {
+      if (pause) await wait(pause);
+      try { return await rpcOnce(fn, args); } catch (e) { last = e; }
+    }
+    throw last;
+  }
+
+  // One photo up to the place the server issued. Resolves true or false, never throws.
+  function putPhoto(path, blob, mime, onPart) {
+    return new Promise((resolve) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', `${STORAGE}/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`);
+      if (CONFIG.apiKey) { x.setRequestHeader('apikey', CONFIG.apiKey); x.setRequestHeader('authorization', 'Bearer ' + CONFIG.apiKey); }
+      x.setRequestHeader('content-type', mime);
+      x.setRequestHeader('x-upsert', 'false');
+      x.timeout = 180000;
+      x.upload.onprogress = (e) => { if (e.lengthComputable) onPart(e.loaded / e.total); };
+      x.onload = () => resolve(x.status >= 200 && x.status < 300);
+      x.onerror = x.ontimeout = x.onabort = () => resolve(false);
+      x.send(blob);
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Photos. The phone shrinks each one before it is sent: quicker on a weak
+  // signal, and the copy that leaves the phone carries no location data.
+  // ---------------------------------------------------------------------
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+  const toBlob = (canvas, q) => new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', q));
+
+  async function readPhoto(file) {
+    const heic = /image\/hei[cf]/i.test(file.type) || HEIC.test(file.name || '');
+    if (!/^image\//i.test(file.type || '') && !heic) throw new Error('unreadable');
+    let loaded;
+    try {
+      loaded = await loadImage(file);
+    } catch (e) {
+      // A few browsers cannot open an iPhone's HEIC file. Send it as it is.
+      if (heic) {
+        if (file.size > L().max_bytes) throw new Error('too_big');
+        return { blob: file, mime: 'image/heic', w: null, h: null, url: null, original: true, small: false };
+      }
+      throw e;
+    }
+    const { img, url } = loaded;
+    const W = img.naturalWidth;
+    const H = img.naturalHeight;
+    if (!W || !H) { URL.revokeObjectURL(url); throw new Error('unreadable'); }
+    const scale = Math.min(1, MAX_EDGE / Math.max(W, H));
+    const w = Math.max(1, Math.round(W * scale));
+    const h = Math.max(1, Math.round(H * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    let blob = await toBlob(canvas, 0.86);
+    if (blob && blob.size > 3500000) blob = await toBlob(canvas, 0.72);
+    if (!blob) throw new Error('unreadable');
+    if (blob.size > L().max_bytes) throw new Error('too_big');
+    return { blob, mime: 'image/jpeg', w, h, url: URL.createObjectURL(blob), original: false, small: Math.max(W, H) < 900 };
+  }
+  function drop(photo) { if (photo && photo.url) URL.revokeObjectURL(photo.url); }
+
+  async function chooseMe(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    S.busy.me = true; delete S.notes.me; delete S.err.me; delete S.err.none;
+    render();
+    try {
+      const photo = await readPhoto(file);
+      drop(S.me.photo);
+      S.me.photo = photo;
+      if (photo.original) S.notes.me = 'original'; else if (photo.small) S.notes.me = 'small';
+    } catch (e) {
+      S.notes.me = e.message === 'too_big' ? 'too_big' : 'unreadable';
+    }
+    S.busy.me = false;
+    render(S.me.photo ? 'me-change' : 'me-pick');
+    if (S.notes.me) say(t(S.notes.me));
+  }
+
+  async function chooseTeam(input) {
+    const files = Array.from(input.files || []);
+    input.value = '';
+    if (!files.length) return;
+    const room = L().max_team - S.team.length;
+    S.busy.team = true; delete S.notes.team; delete S.err.none;
+    render();
+    let failed = null;
+    for (const file of files.slice(0, room)) {
+      try {
+        S.team.push({ photo: await readPhoto(file), caption: '' });
+      } catch (e) {
+        failed = e.message === 'too_big' ? 'too_big' : 'unreadable';
+      }
+    }
+    if (failed) S.notes.team = failed; else if (files.length > room) S.notes.team = 'team_extra';
+    S.busy.team = false;
+    render(S.team.length ? 'team-cap-' + (S.team.length - 1) : 'team-pick');
+    if (S.notes.team) say(t(S.notes.team));
+  }
+
+  // ---------------------------------------------------------------------
+  // Checking and sending
+  // ---------------------------------------------------------------------
+  const kudosInPlay = () => S.kudos.filter((k) => tidy(k.to) || tidy(k.text) || tidy(k.toDept));
+
+  function check() {
+    const err = {};
+    if (tidy(S.name).length < 2) err.name = 'e_name';
+    if (tidy(S.dept).length < 2) err.dept = 'e_dept';
+    if (!S.me.photo && tidy(S.me.line)) err.me = 'e_line';
+    S.kudos.forEach((k, i) => {
+      if (!(tidy(k.to) || tidy(k.text) || tidy(k.toDept))) return;
+      if (tidy(k.to).length < 2) err['kd-to-' + i] = 'e_kd_to';
+      if (tidy(k.text).length < 3) err['kd-text-' + i] = 'e_kd_text';
+    });
+    if (!S.me.photo && !err.me && !kudosInPlay().length && !S.team.length) err.none = 'e_none';
+    if (!S.agree) err.agree = 'e_agree';
+    return err;
+  }
+
+  function buildEntry() {
+    const photoOf = (p) => ({ mime: p.mime, bytes: p.blob.size, w: p.w, h: p.h });
+    return {
+      batch: S.batch,
+      name: tidy(S.name),
+      dept: tidy(S.dept),
+      lang: S.lang,
+      source: SOURCE,
+      consent: true,
+      website: '',
+      me: S.me.photo ? { line: tidy(S.me.line), photo: photoOf(S.me.photo) } : null,
+      kudos: kudosInPlay().map((k) => ({ to: tidy(k.to), to_dept: tidy(k.toDept), text: tidy(k.text) })),
+      team: S.team.map((x) => ({ caption: tidy(x.caption), photo: photoOf(x.photo) })),
+    };
+  }
+
+  function progress(text, part) {
+    S.sending = { text, part };
+    const p = document.getElementById('send-text');
+    const bar = document.getElementById('send-bar');
+    if (p && bar) { p.textContent = text; bar.style.width = Math.round(part * 100) + '%'; } else render();
+  }
+
+  async function send() {
+    if (S.sending) return;
+    if (!S.locked) {
+      S.err = check();
+      const first = Object.keys(S.err)[0];
+      if (first) {
+        render(first === 'none' ? 'me-pick' : first === 'me' ? 'me-pick' : first);
+        say(t(S.err[first]));
+        return;
+      }
+    }
+    S.trouble = null;
+    S.batch = S.batch || newBatch();
+    const entry = buildEntry();
+    const files = { me: S.me.photo };
+    S.team.forEach((x, i) => { files['team' + (i + 1)] = x.photo; });
+    S.sending = { text: t('s_start'), part: 0 };
+    render('send-text');
+    say(t('s_start'));
+
+    try {
+      if (DEMO) {
+        const n = Object.values(files).filter(Boolean).length;
+        for (let i = 0; i < n; i += 1) { progress(t('s_photo', { n: i + 1, of: n }), i / (n + 1)); await wait(650); }
+        progress(t('s_finish'), .94);
+        await wait(550);
+      } else {
+        const args = { p_event: CONFIG.eventId, p_device: deviceToken() };
+        let receipt = await rpc('sn_form_begin', { ...args, p_entry: entry });
+        if (!receipt.ok) return refused(receipt);
+        S.locked = true;
+        for (let round = 0; round < 2 && !receipt.complete; round += 1) {
+          const todo = receipt.uploads.filter((u) => !u.stored && files[u.slot]);
+          const all = receipt.uploads.length;
+          const bytes = todo.reduce((sum, u) => sum + files[u.slot].blob.size, 0) || 1;
+          let gone = 0;
+          let failed = false;
+          for (const u of todo) {
+            const n = all - todo.length + todo.indexOf(u) + 1;
+            const size = files[u.slot].blob.size;
+            let okay = false;
+            for (const pause of [0, 900, 2500]) {
+              if (pause) await wait(pause);
+              progress(t('s_photo', { n, of: all }), .06 + .86 * (gone / bytes));
+              okay = await putPhoto(u.path, files[u.slot].blob, u.mime, (part) => progress(t('s_photo', { n, of: all }), .06 + .86 * ((gone + size * part) / bytes)));
+              if (okay) break;
+              // The photo may have arrived even though the answer was lost. Ask.
+              const now = await rpc('sn_form_begin', { ...args, p_entry: entry });
+              if (now.ok && (now.uploads.find((x) => x.slot === u.slot) || {}).stored) { okay = true; break; }
+            }
+            if (!okay) { failed = true; break; }
+            gone += size;
+          }
+          if (failed) throw new Error('upload');
+          progress(t('s_finish'), .95);
+          receipt = await rpc('sn_form_finish', { ...args, p_batch: S.batch });
+          if (!receipt.ok) return refused(receipt);
+        }
+        if (!receipt.complete) throw new Error('incomplete');
+      }
+      finished();
+    } catch (e) {
+      S.sending = null;
+      S.trouble = 'f_network';
+      render('retry');
+      say(t('f_network'));
+    }
+  }
+
+  function refused(receipt) {
+    S.sending = null;
+    if (receipt.error === 'closed') {
+      if (receipt.form) S.form = receipt.form;
+      S.view = 'closed';
+      render();
+      return;
+    }
+    if (receipt.error === 'no_form') { S.view = 'nolink'; render(); return; }
+    S.trouble = receipt.error === 'slow_down' ? 'f_slow' : receipt.error === 'full' ? 'f_full' : 'f_other';
+    // Nothing was kept, so the next try is a fresh send.
+    if (!S.locked) S.batch = null;
+    render('retry');
+    say(t(S.trouble));
+  }
+
+  function finished() {
+    store.set('sn.form.me', JSON.stringify({ name: tidy(S.name), dept: tidy(S.dept) }));
+    S.sent = {
+      first: tidy(S.name).split(' ')[0],
+      dept: tidy(S.dept),
+      photo: !!S.me.photo,
+      line: !!(S.me.photo && tidy(S.me.line)),
+      kudos: kudosInPlay().map((k) => tidy(k.to)),
+      team: S.team.length,
+    };
+    clearItems();
+    S.view = 'done';
+    render('done-title');
+    window.scrollTo(0, 0);
+    say(t('done_title', { name: S.sent.first }));
+  }
+
+  function clearItems() {
+    drop(S.me.photo);
+    S.team.forEach((x) => drop(x.photo));
+    S.me = { photo: null, line: '' };
+    S.kudos = [];
+    S.team = [];
+    S.agree = false;
+    S.batch = null;
+    S.sending = null;
+    S.locked = false;
+    S.trouble = null;
+    S.err = {};
+    S.notes = {};
+  }
+
+  // ---------------------------------------------------------------------
+  // Drawing the page
+  // ---------------------------------------------------------------------
+  function errLine(key) {
+    return S.err[key] && el('p', { class: 'err', id: 'err-' + key, role: 'alert' }, icon('alert'), el('span', { text: t(S.err[key]) }));
+  }
+  function forget(key, node) {
+    if (!S.err[key]) return;
+    delete S.err[key];
+    const line = document.getElementById('err-' + key);
+    if (line) line.remove();
+    if (node) node.classList.remove('is-bad');
+    if (!Object.keys(S.err).length) { const top = document.getElementById('err-top'); if (top) top.remove(); }
+  }
+  function counter(id, value, max) {
+    return el('span', { class: 'count', id, 'aria-hidden': 'true', text: `${value.length}/${max}` });
+  }
+  function count(id, value, max) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = `${value.length}/${max}`;
+  }
+  function initials(name) {
+    const parts = tidy(name).split(' ').filter(Boolean);
+    return ((parts[0] || '').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
+  }
+
+  function bar() {
+    const langs = languages();
+    return el('header', { class: 'bar' },
+      el('p', { class: 'bar-title' }, (S.form && S.form.title) || 'Staff Night', DEMO && el('span', { class: 'tag', text: t('demo') })),
+      langs.length > 1 && el('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
+        langs.map((l) => el('button', {
+          type: 'button', id: 'lang-' + l, lang: l, 'aria-pressed': String(S.lang === l),
+          onclick: () => setLanguage(l), text: l === 'es' ? 'Español' : 'English',
+        }))));
+  }
+
+  // The small copy of the Spotlight screen. It changes as they type.
+  function tvPreview() {
+    const name = tidy(S.name);
+    const dept = tidy(S.dept);
+    const line = tidy(S.me.line);
+    const p = S.me.photo;
+    return el('div', { class: 'tv', 'aria-hidden': 'true' }, el('div', { class: 'tv-in' },
+      el('div', { class: 'tv-photo' }, p && p.url ? el('img', { src: p.url, alt: '' }) : el('span', { class: 'tv-mono', id: 'tv-mono', text: initials(name) || '·' })),
+      el('div', { class: 'tv-text' },
+        el('p', { class: 'tv-name' + (name ? '' : ' is-ghost'), id: 'tv-name', text: name || t('name_ghost') }),
+        el('p', { class: 'tv-dept' + (dept ? '' : ' is-ghost'), id: 'tv-dept', text: dept || t('dept_ghost') }),
+        el('p', { class: 'tv-line' + (line ? '' : ' is-ghost'), id: 'tv-line', text: line || t('line_ghost') }))));
+  }
+  function ghost(id, value, fallback) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.textContent = value || fallback;
+    node.classList.toggle('is-ghost', !value);
+  }
+  function refreshWho() {
+    const name = tidy(S.name);
+    const dept = tidy(S.dept);
+    ghost('tv-name', name, t('name_ghost'));
+    ghost('tv-dept', dept, t('dept_ghost'));
+    const mono = document.getElementById('tv-mono');
+    if (mono) mono.textContent = initials(name) || '·';
+    S.kudos.forEach((k, i) => refreshNote(i));
+  }
+  function refreshNote(i) {
+    const k = S.kudos[i];
+    if (!k) return;
+    ghost('kd-quote-' + i, tidy(k.text), t('kd_ghost'));
+    const to = document.getElementById('kd-for-' + i);
+    if (to) {
+      to.textContent = tidy(k.to) ? t('kd_for', { name: tidy(k.to) }) : t('kd_for_ghost');
+      if (tidy(k.to) && tidy(k.toDept)) to.append(el('span', { text: ', ' + tidy(k.toDept) }));
+    }
+    const from = document.getElementById('kd-from-' + i);
+    if (from) from.textContent = tidy(S.name) ? t('kd_from', { name: tidy(S.name) + (tidy(S.dept) ? ', ' + tidy(S.dept) : '') }) : '';
+  }
+  function summary() {
+    const parts = [];
+    if (S.me.photo) parts.push(t('sum_photo'));
+    const k = kudosInPlay().length;
+    if (k) parts.push(k === 1 ? t('sum_kudos_1') : t('sum_kudos_n', { n: k }));
+    const m = S.team.length;
+    if (m) parts.push(m === 1 ? t('sum_team_1') : t('sum_team_n', { n: m }));
+    return parts.length ? t('sum', { list: parts.join(', ') }) : t('sum_none');
+  }
+  function refreshSummary() {
+    const node = document.getElementById('sum');
+    if (node) node.textContent = summary();
+  }
+
+  function deptControl() {
+    const list = (S.form && Array.isArray(S.form.departments) ? S.form.departments : []).filter((d) => typeof d === 'string' && d);
+    const bad = S.err.dept ? ' is-bad' : '';
+    if (!list.length) {
+      return [
+        el('label', { class: 'lab', for: 'dept', text: t('dept') }),
+        el('input', { class: 'field' + bad, id: 'dept', type: 'text', maxlength: L().dept, autocomplete: 'organization-title', value: S.dept,
+          'aria-describedby': S.err.dept ? 'err-dept' : null,
+          oninput: (e) => { S.dept = e.target.value; forget('dept', e.target); refreshWho(); } }),
+        errLine('dept'),
+      ];
+    }
+    const other = S.deptOther || (!!S.dept && !list.includes(S.dept));
+    return [
+      el('label', { class: 'lab', for: 'dept', text: t('dept') }),
+      el('select', { class: 'field' + bad + (other || S.dept ? '' : ' is-unset'), id: 'dept', value: other ? '__other' : S.dept,
+        'aria-describedby': S.err.dept ? 'err-dept' : null,
+        onchange: (e) => {
+          const v = e.target.value;
+          S.deptOther = v === '__other';
+          S.dept = S.deptOther ? '' : v;
+          delete S.err.dept;
+          render(S.deptOther ? 'dept-other' : 'dept');
+        } },
+        el('option', { value: '', text: t('dept_choose') }),
+        list.map((d) => el('option', { value: d, text: d })),
+        el('option', { value: '__other', text: t('dept_other') })),
+      other && el('label', { class: 'lab', for: 'dept-other', text: t('dept_yours') }),
+      other && el('input', { class: 'field' + bad, id: 'dept-other', type: 'text', maxlength: L().dept, value: S.dept,
+        oninput: (e) => { S.dept = e.target.value; forget('dept', e.target); refreshWho(); } }),
+      errLine('dept'),
+    ];
+  }
+
+  function partYou() {
+    return el('section', { class: 'part' },
+      el('h2', { text: t('you') }),
+      el('label', { class: 'lab', for: 'name', text: t('name') }),
+      el('input', { class: 'field' + (S.err.name ? ' is-bad' : ''), id: 'name', type: 'text', maxlength: L().name, autocomplete: 'name', autocapitalize: 'words', value: S.name,
+        'aria-describedby': S.err.name ? 'err-name' : null,
+        oninput: (e) => { S.name = e.target.value; forget('name', e.target); refreshWho(); } }),
+      errLine('name'),
+      deptControl());
+  }
+
+  function picker(id, label, hint, name, onchange, opts) {
+    return el('label', { class: 'pick' + (opts.busy ? ' is-busy' : '') + (opts.small ? ' is-small' : '') },
+      el('span', { class: 'pick-icon' }, icon(name)),
+      el('span', { class: 'pick-text' }, el('b', { text: opts.busy ? t('busy') : label }), !opts.small && hint && !opts.busy && el('span', { text: hint })),
+      el('input', { id, type: 'file', accept: 'image/*', multiple: opts.many || null, 'aria-label': label, onchange: (e) => onchange(e.target) }));
+  }
+
+  function partMe() {
+    const p = S.me.photo;
+    return el('section', { class: 'part' },
+      el('h2', { text: t('me_title') }),
+      el('p', { class: 'part-sub', text: t('me_sub') }),
+      !p && picker('me-pick', t('me_add'), t('me_add_hint'), 'camera', chooseMe, { busy: S.busy.me }),
+      S.notes.me && el('p', { class: p ? 'note-line' : 'err', role: p ? null : 'alert' }, !p && icon('alert'), el('span', { text: t(S.notes.me) })),
+      errLine('me'),
+      errLine('none'),
+      p && el('p', { class: 'prev-cap', text: t('preview') }),
+      p && tvPreview(),
+      p && el('div', { class: 'acts' },
+        picker('me-change', t('me_change'), '', 'camera', chooseMe, { busy: S.busy.me, small: true }),
+        el('button', { class: 'linkish', type: 'button', text: t('remove'),
+          onclick: () => { drop(S.me.photo); S.me.photo = null; delete S.notes.me; render('me-pick'); } })),
+      el('label', { class: 'lab', for: 'line' }, t('line') + ' ', el('i', { text: t('optional') })),
+      el('textarea', { class: 'field', id: 'line', rows: 2, maxlength: L().line, value: S.me.line,
+        oninput: (e) => {
+          S.me.line = e.target.value;
+          grow(e.target);
+          forget('me');
+          count('line-count', S.me.line, L().line);
+          ghost('tv-line', tidy(S.me.line), t('line_ghost'));
+        } }),
+      el('div', { class: 'under' }, el('p', { class: 'hint', text: t('line_hint') }), counter('line-count', S.me.line, L().line)));
+  }
+
+  function kudosItem(k, i) {
+    const many = S.kudos.length > 1;
+    return el('div', { class: 'item' },
+      el('div', { class: 'item-top' },
+        el('b', { text: many ? t('kd_n', { n: i + 1 }) : '' }),
+        el('button', { class: 'linkish', type: 'button', text: t('remove'), 'aria-label': t('remove') + ': ' + t('kd_n', { n: i + 1 }),
+          onclick: () => {
+            S.kudos.splice(i, 1);
+            Object.keys(S.err).filter((key) => key.indexOf('kd-') === 0).forEach((key) => delete S.err[key]);
+            render(S.kudos.length ? 'kd-to-' + Math.max(0, i - 1) : 'kd-start');
+          } })),
+      el('label', { class: 'lab', for: 'kd-to-' + i, text: t('kd_to') }),
+      el('input', { class: 'field' + (S.err['kd-to-' + i] ? ' is-bad' : ''), id: 'kd-to-' + i, type: 'text', maxlength: L().name, autocapitalize: 'words', autocomplete: 'off', value: k.to,
+        oninput: (e) => { k.to = e.target.value; forget('kd-to-' + i, e.target); forget('none'); refreshNote(i); refreshSummary(); } }),
+      errLine('kd-to-' + i),
+      el('label', { class: 'lab', for: 'kd-dept-' + i }, t('kd_to_dept') + ' ', el('i', { text: t('optional') })),
+      el('input', { class: 'field', id: 'kd-dept-' + i, type: 'text', maxlength: L().dept, list: 'dept-list', autocomplete: 'off', value: k.toDept,
+        oninput: (e) => { k.toDept = e.target.value; refreshNote(i); refreshSummary(); } }),
+      el('label', { class: 'lab', for: 'kd-text-' + i, text: t('kd_text') }),
+      el('textarea', { class: 'field' + (S.err['kd-text-' + i] ? ' is-bad' : ''), id: 'kd-text-' + i, rows: 3, maxlength: L().kudos, value: k.text,
+        oninput: (e) => { k.text = e.target.value; grow(e.target); forget('kd-text-' + i, e.target); forget('none'); count('kd-count-' + i, k.text, L().kudos); refreshNote(i); refreshSummary(); } }),
+      el('div', { class: 'under' }, errLine('kd-text-' + i) || el('span'), counter('kd-count-' + i, k.text, L().kudos)),
+      el('p', { class: 'prev-cap', text: t('preview') }),
+      el('div', { class: 'kd-wrap', 'aria-hidden': 'true' }, el('div', { class: 'kd' },
+        el('div', { class: 'kd-head', text: t('kd_head') }),
+        el('p', { class: 'kd-quote', id: 'kd-quote-' + i }),
+        el('div', { class: 'kd-cut' }),
+        el('div', { class: 'kd-sign' }, el('p', { class: 'kd-for', id: 'kd-for-' + i }), el('p', { class: 'kd-from', id: 'kd-from-' + i })))));
+  }
+
+  function partKudos() {
+    const list = (S.form && Array.isArray(S.form.departments) ? S.form.departments : []).filter((d) => typeof d === 'string' && d);
+    const add = (id, label) => el('button', { class: 'quiet', type: 'button', id,
+      onclick: () => { S.kudos.push({ to: '', toDept: '', text: '' }); render('kd-to-' + (S.kudos.length - 1)); } }, icon(S.kudos.length ? 'plus' : 'pen'), label);
+    return el('section', { class: 'part' },
+      el('h2', { text: t('kd_title') }),
+      el('p', { class: 'part-sub', text: t('kd_sub') }),
+      el('datalist', { id: 'dept-list' }, list.map((d) => el('option', { value: d }))),
+      S.kudos.map(kudosItem),
+      S.kudos.length < L().max_kudos && el('div', { class: 'acts' }, add('kd-start', S.kudos.length ? t('kd_more') : t('kd_start'))));
+  }
+
+  function teamTile(x, i) {
+    return el('div', { class: 'tile' },
+      el('div', { class: 'tile-img' }, x.photo.url ? el('img', { src: x.photo.url, alt: '' }) : icon('image')),
+      x.photo.original && el('p', { class: 'note-line', text: t('original') }),
+      x.photo.small && el('p', { class: 'note-line', text: t('small') }),
+      el('label', { class: 'lab', for: 'team-cap-' + i }, t('team_caption') + ' ', el('i', { text: t('optional') })),
+      el('input', { class: 'field', id: 'team-cap-' + i, type: 'text', maxlength: L().caption, placeholder: t('team_caption_ph'), value: x.caption,
+        oninput: (e) => { x.caption = e.target.value; count('team-count-' + i, x.caption, L().caption); } }),
+      el('div', { class: 'under' },
+        el('button', { class: 'linkish', type: 'button', text: t('remove'), 'aria-label': t('remove') + ': ' + t('team_caption') + ' ' + (i + 1),
+          onclick: () => { drop(x.photo); S.team.splice(i, 1); delete S.notes.team; render(S.team.length ? 'team-cap-' + Math.max(0, i - 1) : 'team-pick'); } }),
+        counter('team-count-' + i, x.caption, L().caption)));
+  }
+
+  function partTeam() {
+    const room = L().max_team - S.team.length;
+    return el('section', { class: 'part' },
+      el('h2', { text: t('team_title') }),
+      el('p', { class: 'part-sub', text: t('team_sub') }),
+      S.team.length > 0 && el('div', { class: 'tiles' }, S.team.map(teamTile)),
+      S.notes.team && el('p', { class: S.notes.team === 'team_extra' ? 'note-line' : 'err', role: S.notes.team === 'team_extra' ? null : 'alert' },
+        S.notes.team !== 'team_extra' && icon('alert'), el('span', { text: t(S.notes.team) })),
+      room > 0 && picker('team-pick', S.team.length ? t('team_add_more') : t('team_add'), t('team_add_hint'), 'photos', chooseTeam,
+        { busy: S.busy.team, many: room > 1, small: S.team.length > 0 }));
+  }
+
+  function partSend() {
+    if (S.sending) {
+      return el('section', { class: 'part send' },
+        el('div', { class: 'progress' },
+          el('p', { id: 'send-text', tabindex: '-1', text: S.sending.text }),
+          el('div', { class: 'meter', role: 'progressbar', 'aria-labelledby': 'send-text' }, el('i', { id: 'send-bar', style: `width:${Math.round(S.sending.part * 100)}%` }))));
+    }
+    if (S.trouble) {
+      return el('section', { class: 'part send' },
+        el('div', { class: 'trouble', role: 'alert' },
+          el('p', { text: t(S.trouble) }),
+          el('button', { class: 'primary', type: 'button', id: 'retry', onclick: send, text: t('retry') }),
+          S.locked && el('button', { class: 'linkish', type: 'button', text: t('change'),
+            onclick: () => { S.locked = false; S.batch = null; S.trouble = null; render('name'); } })));
+    }
+    return el('section', { class: 'part send' },
+      el('div', { class: 'agree-wrap' },
+        el('h2', { text: t('agree_title') }),
+        el('label', { class: 'agree' + (S.err.agree ? ' is-bad' : '') },
+          el('input', { type: 'checkbox', id: 'agree', checked: S.agree || null, 'aria-describedby': 'agree-fine',
+            onchange: (e) => { S.agree = e.target.checked; forget('agree', e.target.parentNode); } }),
+          el('span', { text: t('agree') })),
+        errLine('agree'),
+        el('p', { class: 'note-line', id: 'agree-fine', text: t('agree_fine') })),
+      el('p', { class: 'sum', id: 'sum', text: summary() }),
+      Object.keys(S.err).length > 0 && el('p', { class: 'err', id: 'err-top', role: 'alert' }, icon('alert'), el('span', { text: t('e_top') })),
+      el('button', { class: 'primary', type: 'button', id: 'send', onclick: send, text: t('send') }));
+  }
+
+  function viewForm() {
+    const date = closingDate();
+    return el('div', { class: 'shell' + (S.locked || S.sending ? ' is-locked' : '') },
+      bar(),
+      el('div', { class: 'hero' },
+        S.form.subtitle && el('p', { class: 'hero-where', text: S.form.subtitle }),
+        el('h1', { class: 'hero-title', text: t('hero_title') }),
+        el('p', { class: 'hero-lede', text: t('hero_lede') }),
+        date && el('p', { class: 'hero-due', text: t('due', { date }) })),
+      el('fieldset', { disabled: (S.locked || !!S.sending) || null },
+        partYou(), partMe(), partKudos(), partTeam()),
+      partSend(),
+      (DEMO || S.form.is_test) && el('p', { class: 'foot', text: t(DEMO ? 'demo_foot' : 'test_foot') }));
+  }
+
+  function viewDone() {
+    const s = S.sent;
+    const rows = [];
+    if (s.photo) rows.push(t(s.line ? 'r_photo_line' : 'r_photo'));
+    s.kudos.forEach((name) => rows.push(t('r_kudos', { name })));
+    if (s.team) rows.push(s.team === 1 ? t('r_team_1', { dept: s.dept }) : t('r_team_n', { n: s.team, dept: s.dept }));
+    return el('div', { class: 'shell' },
+      bar(),
+      el('div', { class: 'done' },
+        el('h1', { id: 'done-title', tabindex: '-1', text: s.first ? t('done_title', { name: s.first }) : t('done_title_plain') }),
+        el('p', { class: 'done-lede', text: t('done_lede') }),
+        el('div', { class: 'slip is-new' },
+          el('div', { class: 'slip-head', text: t('slip_head') }),
+          el('ul', null, rows.map((r) => el('li', null, icon('check'), el('span', { text: r })))),
+          el('div', { class: 'slip-cut' }),
+          el('p', { class: 'slip-stub', text: t('slip_stub') })),
+        el('button', { class: 'primary', type: 'button', id: 'again', text: t('again'),
+          onclick: () => { S.view = 'form'; render('me-pick'); window.scrollTo(0, 0); } }),
+        CAN_PRINT && el('div', { class: 'acts' }, el('button', { class: 'linkish', type: 'button', onclick: () => window.print(), text: t('print') }))),
+      (DEMO || (S.form && S.form.is_test)) && el('p', { class: 'foot', text: t(DEMO ? 'demo_foot' : 'test_foot') }));
+  }
+
+  function viewMessage(title, body, again) {
+    return el('div', { class: 'shell' },
+      bar(),
+      el('div', { class: 'message' },
+        el('h1', { text: title }),
+        el('p', { text: body }),
+        again && el('button', { class: 'primary', type: 'button', id: 'reload', onclick: start, text: t('retry') })));
+  }
+
+  function render(focusId) {
+    document.documentElement.lang = S.lang;
+    document.title = t('page_title');
+    let view;
+    if (S.view === 'form') view = viewForm();
+    else if (S.view === 'done') view = viewDone();
+    else if (S.view === 'closed') {
+      const date = closingDate();
+      view = viewMessage(t('closed_title'), date ? t('closed_p', { date }) : t('closed_p_plain'));
+    } else if (S.view === 'nolink') view = viewMessage(t('nolink_title'), t('nolink_p'));
+    else if (S.view === 'offline') view = viewMessage(t('offline_title'), t('offline_p'), true);
+    else view = el('div', { class: 'shell' }, el('p', { class: 'loading', text: t('loading') }));
+    app.replaceChildren(view);
+    if (S.view === 'form') {
+      S.kudos.forEach((k, i) => refreshNote(i));
+      app.querySelectorAll('textarea.field').forEach(grow);
+    }
+    if (focusId) {
+      const node = document.getElementById(focusId);
+      if (node) {
+        try { node.focus({ preventScroll: true }); } catch (e) { node.focus(); }
+        const box = node.getBoundingClientRect();
+        if (box.top < 12 || box.bottom > window.innerHeight - 12) node.scrollIntoView({ block: 'center' });
+      }
+    }
+  }
+
+  async function start() {
+    S.view = 'loading';
+    render();
+    try {
+      const info = DEMO ? { ok: true, form: DEMO_FORM } : await rpc('sn_form_info', { p_event: CONFIG.eventId });
+      if (!info.ok) { S.view = 'nolink'; render(); return; }
+      S.form = info.form;
+      pickLanguage();
+      const list = Array.isArray(S.form.departments) ? S.form.departments : [];
+      S.deptOther = !!S.dept && list.length > 0 && !list.includes(S.dept);
+      S.view = S.form.status === 'open' ? 'form' : 'closed';
+      render();
+    } catch (e) {
+      S.view = 'offline';
+      render('reload');
+    }
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
