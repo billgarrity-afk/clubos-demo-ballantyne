@@ -175,8 +175,10 @@
   .shot .fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .shot-era { position: absolute; left: 22px; bottom: 22px; padding: 9px 20px 10px; border-radius: 99px; background: rgba(6, 9, 12, .82); font: 600 30px/1 var(--body); }
   .gw-who { flex: none; margin-top: 30px; display: flex; align-items: center; gap: 34px; }
-  .gw-tile { flex: none; width: 176px; height: 176px; border-radius: 24px; overflow: hidden; border: 4px solid var(--gold); background: #131C26; }
-  .gw-tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  /* The current photo is shown whole (never cropped), on a soft blur of itself. */
+  .gw-tile { position: relative; flex: none; width: 168px; height: 210px; border-radius: 24px; overflow: hidden; border: 4px solid var(--gold); background: #131C26; }
+  .gw-tile .blur { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(16px) brightness(.55); }
+  .gw-tile .fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .gw-text { min-width: 0; }
   .gw-name { font: 700 104px/1 var(--display); letter-spacing: -.015em; white-space: nowrap; }
   .gw-dept { margin-top: 12px; font: 600 36px/1.2 var(--body); color: var(--gold); }
@@ -278,39 +280,39 @@
     eventDate: '2027-01-05',
     timeZone: 'America/New_York',
     joinQr: [
-      '111111100000100000110011001111111',
-      '100000100001000101000101001000001',
-      '101110100110001111001011001011101',
-      '101110100100010001010011001011101',
-      '101110100110010011010001001011101',
-      '100000101110000000001110001000001',
+      '111111101100011100100101001111111',
+      '100000100010011010110110101000001',
+      '101110100111001101100100101011101',
+      '101110101110100111000001001011101',
+      '101110101001100011010101001011101',
+      '100000101011000100001110001000001',
       '111111101010101010101010101111111',
-      '000000000101000001111101100000000',
-      '100101101010110110011111110100000',
-      '110110000111101110001100111100001',
-      '000011100000000001011010011110111',
-      '101011011101001101001100111011011',
-      '001000101101000000000000111101000',
-      '110001000001100111000011101011011',
-      '100101110000011000001101011000010',
-      '000001010100000101010101101010010',
-      '111000110101111011010110001011110',
-      '011011010010011110000001110101000',
-      '110110110001001000100100011000111',
-      '010011000100000001100111010100000',
-      '011011111101101111100001010000010',
-      '011101010011001111111101110000011',
-      '111101101011000100101000111011101',
-      '011010011001001010100110100001001',
-      '100010111100000111011100111110001',
-      '000000001001111010011111100011010',
-      '111111100010100010001010101011110',
-      '100000101011111110001110100010011',
-      '101110100000100010001110111111001',
-      '101110101011111100011000001011000',
-      '101110100111101001101011000010001',
-      '100000100101001111111100000001000',
-      '111111101101111000000110111010010',
+      '000000001011000001011110000000000',
+      '100010111101000101001110111111001',
+      '111011010001101111100101010001110',
+      '010100100010011110100101010001010',
+      '111011001111010000010100110000010',
+      '010111110110010110011100101011001',
+      '101101001110111001111101010100100',
+      '101000100111000101101111011001110',
+      '011010011111101111000100111110000',
+      '111000110000101001001111101010010',
+      '011110000101010110100101000001100',
+      '010011101000110101000001100101010',
+      '100100001001111111111101011100000',
+      '001110110110011100100110101111000',
+      '110011011110100010000011100100010',
+      '001110111110101011001001000011010',
+      '000001001001000001100100111010011',
+      '111011101110110111011110111110011',
+      '000000001111010111101000100010110',
+      '111111101100001110100110101011010',
+      '100000100001111100001110100010011',
+      '101110101010100010011110111111011',
+      '101110100000010001100100101111000',
+      '101110100011010100100110011110100',
+      '100000100011010111001110110000000',
+      '111111101111001011000111111001001',
     ],
   };
 
@@ -356,7 +358,7 @@
   // ---------------------------------------------------------------------
   // The real show, from the database. Photos come down once and stay in memory.
   // ---------------------------------------------------------------------
-  const SHOWDATA = { live: false, at: 0, honorees: [], guess: [], spotlight: [], team: [], kudos: [] };
+  const SHOWDATA = { live: false, at: 0, honorees: [], guess: [], spotlight: [], team: [], teamDepts: [], kudos: [] };
   const PHOTO = new Map();                         // storage path -> object URL
   const showHeaders = () => ({ apikey: CONFIG.showKey, authorization: 'Bearer ' + CONFIG.showKey });
 
@@ -408,8 +410,15 @@
     });
     SHOWDATA.spotlight = entries.filter((e) => e.kind === 'spotlight' && has(e) && Math.min(e.w || 0, e.h || 0) >= 600)
       .map((e) => ({ name: e.name, dept: e.dept, line: (e.body || '').trim(), photo: img(e) }));
-    SHOWDATA.team = interleave(entries.filter((e) => e.kind === 'team' && has(e))
-      .map((e) => ({ dept: e.dept, line: (e.body || '').trim(), photo: img(e) })), (t) => t.dept);
+    // Every department gets the same number of turns: one photo per department per round,
+    // so a team that sent one photo is on screen as often as a team that sent seven.
+    const byDept = new Map();
+    for (const e of entries.filter((x) => x.kind === 'team' && has(x))) {
+      if (!byDept.has(e.dept)) byDept.set(e.dept, []);
+      byDept.get(e.dept).push({ dept: e.dept, line: (e.body || '').trim(), photo: img(e) });
+    }
+    SHOWDATA.teamDepts = [...byDept.values()];
+    SHOWDATA.team = interleave([...byDept.values()].flat(), (t) => t.dept);
     SHOWDATA.kudos = entries.filter((e) => e.kind === 'kudos' && (e.body || e.to_name))
       .map((e) => ({ text: (e.body || '').trim(), to: (e.to_name || '').trim(), toDept: (e.to_dept || '').trim(), from: (e.name || '').trim(), fromDept: (e.dept || '').trim(), nameOnly: !!e.name_only }));
     SHOWDATA.live = true;
@@ -645,7 +654,7 @@
           !answer && el('h1', { class: 'gw-title', text: 'Who is this?' }),
           el('div', { class: 'gw-row', style: answer ? 'margin-top:0' : '' }, shots),
           answer && el('div', { class: 'gw-who' },
-            p.current && el('div', { class: 'gw-tile' }, el('img', { src: p.current, alt: '' })),
+            p.current && el('div', { class: 'gw-tile' }, el('img', { class: 'blur', src: p.current, alt: '' }), el('img', { class: 'fg', src: p.current, alt: '' })),
             el('div', { class: 'gw-text' },
               el('h1', { class: 'gw-name', 'data-fit': '60', text: p.name }),
               el('p', { class: 'gw-dept' }, p.dept, p.line && el('span', { text: ` · ${p.line}` }))))))),
@@ -761,7 +770,9 @@
 
     team(i) {
       const mainW = 1400;
-      const t = SHOWDATA.team[i % SHOWDATA.team.length];
+      const depts = SHOWDATA.teamDepts;
+      const pile = depts[i % depts.length];
+      const t = pile[Math.floor(i / depts.length) % pile.length];
       return [
         shape(mainW),
         el('div', { class: 'main', style: `width:${mainW}px` },
