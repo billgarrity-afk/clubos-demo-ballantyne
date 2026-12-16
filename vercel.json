@@ -84,6 +84,26 @@
         }
       ],
       "destination": "/staffnight/tv.html"
+    },
+    {
+      "source": "/play",
+      "has": [
+        {
+          "type": "host",
+          "value": "staffnight.ballantyne.clubhousectv.com"
+        }
+      ],
+      "destination": "/staffnight/play/index.html"
+    },
+    {
+      "source": "/play/",
+      "has": [
+        {
+          "type": "host",
+          "value": "staffnight.ballantyne.clubhousectv.com"
+        }
+      ],
+      "destination": "/staffnight/play/index.html"
     }
   ]
 }
