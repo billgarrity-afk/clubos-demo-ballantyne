@@ -136,16 +136,58 @@
   .kd { position: relative; height: 100%; }
   .kd-back { position: absolute; left: 150px; top: 236px; width: 1050px; height: 470px; border-radius: 28px; background: var(--cream); opacity: .2; transform: rotate(3.4deg); }
   .kd-note {
-    position: absolute; left: 20px; top: 104px; width: 1130px; border-radius: 28px; overflow: hidden;
+    position: absolute; left: 20px; top: 70px; width: 1130px; border-radius: 28px; overflow: hidden;
     background: var(--cream); color: var(--ink); transform: rotate(-1.5deg); box-shadow: 0 30px 60px rgba(0, 0, 0, .42);
   }
   .kd-head { padding: 14px 64px 13px; background: var(--gold); color: var(--pitch); font: 600 italic 30px/1.1 var(--display); }
-  .kd-quote { min-height: 330px; padding: 46px 64px 40px; display: flex; align-items: center; font: 600 italic 62px/1.15 var(--display); text-wrap: pretty; }
+  .kd-quote { min-height: 300px; padding: 46px 64px 40px; display: flex; align-items: center; font: 600 italic 62px/1.15 var(--display); text-wrap: pretty; }
   .kd-cut { border-top: 3px dashed rgba(14, 22, 30, .3); }
   .kd-sign { display: flex; align-items: baseline; justify-content: space-between; gap: 30px; padding: 26px 64px 34px; }
   .kd-for { font: 600 34px/1.2 var(--body); }
   .kd-for span { font-weight: 500; color: var(--ink-dim); }
   .kd-from { font: 500 28px/1.2 var(--body); color: var(--ink-dim); text-align: right; }
+  .kd-quote.is-name { flex-direction: column; justify-content: center; align-items: flex-start; font-style: normal; font-weight: 700; font-size: 110px; line-height: 1; }
+  .kd-quote.is-name span { margin-top: 18px; font: 500 40px/1.2 var(--body); color: var(--ink-dim); }
+
+  /* ---------- scene: honoree (photo, name, department, nothing else) ---------- */
+  .hn { height: 100%; display: flex; align-items: center; gap: 76px; }
+  .hn-photo {
+    position: relative; flex: none; width: 552px; height: 736px; border-radius: 30px;
+    display: grid; place-items: center; border: 2px solid var(--line);
+    background: linear-gradient(165deg, #223040, #131C26);
+  }
+  .hn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; border-radius: 28px; }
+  .hn-star {
+    position: absolute; top: -30px; right: -30px; width: 112px; height: 112px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--gold); color: var(--cream); box-shadow: 0 0 0 10px var(--pitch);
+  }
+  .hn-star svg { width: 60px; height: 60px; }
+  .hn-text { flex: 1; min-width: 0; }
+  .hn-name { font: 700 150px/.98 var(--display); letter-spacing: -.015em; text-wrap: balance; }
+  .hn-dept { margin-top: 40px; font: 600 50px/1.2 var(--body); color: var(--gold); }
+
+  /* ---------- scene: guess who, and its reveal ---------- */
+  .gw { height: 100%; display: flex; flex-direction: column; }
+  .gw-title { font: 700 120px/.9 var(--display); letter-spacing: -.015em; }
+  .gw-row { flex: 1; min-height: 0; margin-top: 34px; display: flex; gap: 36px; }
+  .shot { position: relative; flex: 1; min-width: 0; border-radius: 26px; overflow: hidden; background: #0B1117; border: 2px solid var(--line); }
+  .shot .blur { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(34px) brightness(.5); }
+  .shot .fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .shot-era { position: absolute; left: 22px; bottom: 22px; padding: 9px 20px 10px; border-radius: 99px; background: rgba(6, 9, 12, .82); font: 600 30px/1 var(--body); }
+  .gw-who { flex: none; margin-top: 30px; display: flex; align-items: center; gap: 34px; }
+  .gw-tile { flex: none; width: 176px; height: 176px; border-radius: 24px; overflow: hidden; border: 4px solid var(--gold); background: #131C26; }
+  .gw-tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .gw-text { min-width: 0; }
+  .gw-name { font: 700 104px/1 var(--display); letter-spacing: -.015em; white-space: nowrap; }
+  .gw-dept { margin-top: 12px; font: 600 36px/1.2 var(--body); color: var(--gold); }
+  .gw-dept span { color: var(--cream-dim); font-weight: 500; }
+
+  /* ---------- scene: team photos ---------- */
+  .tm { height: 100%; display: flex; flex-direction: column; }
+  .tm .shot { flex: 1; min-height: 0; }
+  .tm-cap { flex: none; margin-top: 26px; display: flex; align-items: baseline; gap: 28px; }
+  .tm-dept { flex: none; font: 600 40px/1.2 var(--body); color: var(--gold); white-space: nowrap; }
+  .tm-line { min-width: 0; font: 600 italic 48px/1.12 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------- motion, loop only ---------- */
   .stage.is-in { animation: stage-in .7s ease both; }
@@ -224,6 +266,12 @@
   // does any address that ends in /loop, for players that drop the part after the #.
   // =====================================================================
   const CONFIG = {
+    // The show (honorees, guess who, team photos, spotlight, thank-yous) comes from here.
+    // What appears is decided in the database: approved entries, plus pending ones while
+    // sn_forms.show_pending is on. Anything marked HOLD in its review note never shows.
+    showBase: 'https://wacpmyibhjefiukriwft.supabase.co',
+    showKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
+    showEvent: 'bcc-staff-night-2027',
     apiBase: '',
     apiKey: '',
     eventId: 'demo',
@@ -304,6 +352,90 @@
       { text: 'The calmest person in the building on the busiest Saturday of the summer.', to: 'Hannah Brooks', toDept: 'Member Services', from: 'Tyrone Maddox', fromDept: 'Banquets' },
     ],
   };
+
+  // ---------------------------------------------------------------------
+  // The real show, from the database. Photos come down once and stay in memory.
+  // ---------------------------------------------------------------------
+  const SHOWDATA = { live: false, at: 0, honorees: [], guess: [], spotlight: [], team: [], kudos: [] };
+  const PHOTO = new Map();                         // storage path -> object URL
+  const showHeaders = () => ({ apikey: CONFIG.showKey, authorization: 'Bearer ' + CONFIG.showKey });
+
+  async function loadPhoto(path) {
+    if (!path || PHOTO.has(path)) return;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 30000);
+      const res = await fetch(`${CONFIG.showBase}/storage/v1/object/authenticated/sn-inbox/${path}`, { headers: showHeaders(), cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) return;
+      const url = URL.createObjectURL(await res.blob());
+      const img = new Image(); img.src = url;
+      try { await img.decode(); } catch (e) { /* still usable */ }
+      PHOTO.set(path, url);
+    } catch (e) { /* try again next refresh */ }
+  }
+
+  // Team photos: take departments in turn, so the same team never shows twice running.
+  function interleave(list, key) {
+    const groups = new Map();
+    for (const x of list) { const k = key(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+    const out = []; const queues = [...groups.values()];
+    while (queues.some((q) => q.length)) for (const q of queues) if (q.length) out.push(q.shift());
+    return out;
+  }
+
+  function buildShow(entries) {
+    const img = (e) => PHOTO.get(e.photo) || null;
+    const has = (e) => !!(e.photo && PHOTO.has(e.photo));
+    const current = new Map();
+    for (const e of entries) if (e.kind === 'spotlight' && has(e)) current.set(e.name, img(e));
+    SHOWDATA.honorees = entries.filter((e) => e.kind === 'honoree' && has(e))
+      .sort((a, b) => a.name.localeCompare(b.name)).map((e) => ({ name: e.name, dept: e.dept, photo: img(e) }));
+    const people = new Map();
+    for (const e of entries.filter((x) => x.kind === 'guess' && has(x))) {
+      if (!people.has(e.name)) people.set(e.name, { name: e.name, dept: e.dept, shots: [], line: '' });
+      const p = people.get(e.name);
+      const note = (e.body || '').trim();
+      const era = (e.era || '').trim();
+      // A short note is a caption on its own photo ("1992 · New York"); a longer one is the line under the answer.
+      p.shots.push({ photo: img(e), era: [era, note.length <= 24 ? note : ''].filter(Boolean).join(' · '), baby: e.slot === 'baby' });
+      if (note.length > 24 && note.length <= 90 && (!p.line || e.slot === 'baby')) p.line = note;
+    }
+    SHOWDATA.guess = [...people.values()].map((p) => {
+      p.shots.sort((a, b) => (b.baby - a.baby));
+      p.shots = p.shots.slice(0, 2);
+      p.current = current.get(p.name) || null;
+      return p;
+    });
+    SHOWDATA.spotlight = entries.filter((e) => e.kind === 'spotlight' && has(e) && Math.min(e.w || 0, e.h || 0) >= 600)
+      .map((e) => ({ name: e.name, dept: e.dept, line: (e.body || '').trim(), photo: img(e) }));
+    SHOWDATA.team = interleave(entries.filter((e) => e.kind === 'team' && has(e))
+      .map((e) => ({ dept: e.dept, line: (e.body || '').trim(), photo: img(e) })), (t) => t.dept);
+    SHOWDATA.kudos = entries.filter((e) => e.kind === 'kudos' && (e.body || e.to_name))
+      .map((e) => ({ text: (e.body || '').trim(), to: (e.to_name || '').trim(), toDept: (e.to_dept || '').trim(), from: (e.name || '').trim(), fromDept: (e.dept || '').trim(), nameOnly: !!e.name_only }));
+    SHOWDATA.live = true;
+    SHOWDATA.at = Date.now();
+  }
+
+  async function loadShow() {
+    if (!CONFIG.showBase || params.get('sample') === '1') return false;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
+      const res = await fetch(CONFIG.showBase + '/rest/v1/rpc/sn_show', {
+        method: 'POST', cache: 'no-store', signal: ctrl.signal,
+        headers: Object.assign({ 'content-type': 'application/json' }, showHeaders()),
+        body: JSON.stringify({ p_event: CONFIG.showEvent }) });
+      clearTimeout(t);
+      if (!res.ok) return false;
+      const body = await res.json();
+      if (!body || !body.ok || !Array.isArray(body.entries)) return false;
+      const paths = body.entries.map((e) => e.photo).filter(Boolean);
+      for (let i = 0; i < paths.length; i += 4) await Promise.all(paths.slice(i, i + 4).map(loadPhoto));
+      const keep = new Set(paths);                 // anything pulled or rejected since leaves the screens
+      for (const [path, url] of PHOTO) if (!keep.has(path)) { URL.revokeObjectURL(url); PHOTO.delete(path); }
+      buildShow(body.entries);
+      return true;
+    } catch (e) { return false; }                 // keep showing what we already have
+  }
 
   const params = new URLSearchParams(location.search);
   const LOCALHOST = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -471,7 +603,7 @@
 
   function topBar(side) {
     return el('header', { class: 'top' },
-      el('div', { class: 'brand' }, el('span', { text: EVENT.title }), DEMO && el('span', { class: 'tag', text: 'Demo' })),
+      el('div', { class: 'brand' }, el('span', { text: EVENT.title }), DEMO && !SHOWDATA.live && el('span', { class: 'tag', text: 'Demo' })),
       side && el('div', { class: 'top-side', text: side }));
   }
 
@@ -493,6 +625,51 @@
       live && el('div', { class: 'sc-live' }, live),
       raffle && el('div', { class: 'sc-rule' }),
       raffle && el('div', { class: 'sc-raffle' }, el('span', { text: 'Raffle at' }), el('b', { text: raffle })));
+  }
+
+  // A photo of any shape: the whole picture, on a soft blur of itself.
+  function photoBox(src, era) {
+    return el('div', { class: 'shot' },
+      src && el('img', { class: 'blur', src, alt: '' }),
+      src && el('img', { class: 'fg', src, alt: '' }),
+      era && el('span', { class: 'shot-era', text: era }));
+  }
+
+  function guessScene(i, answer) {
+    const mainW = 1400;
+    const p = SHOWDATA.guess[i % SHOWDATA.guess.length];
+    const shots = p.shots.map((x) => photoBox(x.photo, x.era || (x.baby ? 'Baby photo' : 'Throwback')));
+    return [
+      shape(mainW),
+      el('div', { class: 'main', style: `width:${mainW}px` },
+        topBar(answer ? 'Guess who: the answer' : 'Guess who'),
+        el('div', { class: 'scene' }, el('div', { class: 'gw' },
+          !answer && el('h1', { class: 'gw-title', text: 'Who is this?' }),
+          el('div', { class: 'gw-row', style: answer ? 'margin-top:0' : '' }, shots),
+          answer && el('div', { class: 'gw-who' },
+            p.current && el('div', { class: 'gw-tile' }, el('img', { src: p.current, alt: '' })),
+            el('div', { class: 'gw-text' },
+              el('h1', { class: 'gw-name', 'data-fit': '60', text: p.name }),
+              el('p', { class: 'gw-dept' }, p.dept, p.line && el('span', { text: ` · ${p.line}` }))))))),
+      stubColumn(40 + mainW),
+    ];
+  }
+
+  // Shrink a line until it fits its box: data-fit (one line, smallest px) or data-fit-h (height cap, px).
+  function fitText(node) {
+    for (const t of node.querySelectorAll('[data-fit]')) {
+      const min = Number(t.getAttribute('data-fit')) || 30;
+      let size = parseFloat(getComputedStyle(t).fontSize);
+      const box = t.parentElement;
+      t.style.whiteSpace = 'nowrap'; t.style.display = 'block';
+      while (size > min && t.scrollWidth > box.clientWidth + 1) { size -= 2; t.style.fontSize = size + 'px'; }
+      if (t.scrollWidth > box.clientWidth + 1) t.style.whiteSpace = '';
+    }
+    for (const t of node.querySelectorAll('[data-fit-h]')) {
+      const cap = Number(t.getAttribute('data-fit-h'));
+      let size = parseFloat(getComputedStyle(t).fontSize);
+      while (size > 32 && t.scrollHeight > cap) { size -= 2; t.style.fontSize = size + 'px'; }
+    }
   }
 
   const scenes = {
@@ -541,9 +718,9 @@
 
     spotlight(i) {
       const mainW = 1400;
-      const list = CONTENT.spotlight;
+      const list = SHOWDATA.live ? SHOWDATA.spotlight : CONTENT.spotlight;
       const p = list[i % list.length];
-      const total = Math.max(CONTENT.headcount, list.length);
+      const total = SHOWDATA.live ? list.length : Math.max(CONTENT.headcount, list.length);
       const number = (i % total) + 1;
       return [
         shape(mainW),
@@ -556,15 +733,54 @@
             el('div', { class: 'sp-text' },
               el('h1', { class: 'sp-name', text: p.name }),
               el('p', { class: 'sp-dept', text: p.dept }),
-              el('p', { class: 'sp-line', text: p.line }),
+              p.line && el('p', { class: 'sp-line', 'data-fit': '34', text: p.line }),
               p.honoree && el('p', { class: 'sp-honor', text: `Employee of the Month, ${p.honoree}` }))))),
+        stubColumn(40 + mainW),
+      ];
+    },
+
+    honoree(i) {
+      const mainW = 1400;
+      const list = SHOWDATA.honorees;
+      const p = list[i % list.length];
+      return [
+        shape(mainW),
+        el('div', { class: 'main', style: `width:${mainW}px` },
+          topBar('Exemplary Employees'),
+          el('div', { class: 'scene' }, el('div', { class: 'hn' },
+            el('div', { class: 'hn-photo' },
+              p.photo ? el('img', { src: p.photo, alt: '' }) : el('span', { class: 'sp-mono', 'aria-hidden': 'true', text: initials(p.name) }),
+              el('span', { class: 'hn-star' }, star())),
+            el('div', { class: 'hn-text' },
+              el('h1', { class: 'hn-name', 'data-fit': '80', text: p.name }),
+              el('p', { class: 'hn-dept', text: p.dept }))))),
+        stubColumn(40 + mainW),
+      ];
+    },
+
+    guess(i) { return guessScene(i, false); },
+    reveal(i) { return guessScene(i, true); },
+
+    team(i) {
+      const mainW = 1400;
+      const t = SHOWDATA.team[i % SHOWDATA.team.length];
+      return [
+        shape(mainW),
+        el('div', { class: 'main', style: `width:${mainW}px` },
+          topBar('Our teams'),
+          el('div', { class: 'scene' }, el('div', { class: 'tm' },
+            photoBox(t.photo, null),
+            el('div', { class: 'tm-cap' },
+              el('p', { class: 'tm-dept', text: t.dept }),
+              t.line && el('p', { class: 'tm-line', 'data-fit': '30', text: t.line }))))),
         stubColumn(40 + mainW),
       ];
     },
 
     kudos(i) {
       const mainW = 1400;
-      const k = CONTENT.kudos[i % CONTENT.kudos.length];
+      const list = SHOWDATA.live ? SHOWDATA.kudos : CONTENT.kudos;
+      const k = list[i % list.length];
       return [
         shape(mainW),
         el('div', { class: 'main', style: `width:${mainW}px` },
@@ -572,11 +788,13 @@
           el('div', { class: 'scene' }, el('div', { class: 'kd' },
             el('div', { class: 'kd-back', 'aria-hidden': 'true' }),
             el('div', { class: 'kd-note' },
-              el('div', { class: 'kd-head', text: 'Thank you' }),
-              el('p', { class: 'kd-quote', text: k.text }),
+              el('div', { class: 'kd-head', text: k.nameOnly ? 'Shoutout' : 'Thank you' }),
+              k.nameOnly
+                ? el('div', { class: 'kd-quote is-name' }, el('b', { 'data-fit': '60', text: k.to || k.text }), k.toDept && el('span', { text: k.toDept }))
+                : el('p', { class: 'kd-quote', 'data-fit-h': '470', text: k.text }),
               el('div', { class: 'kd-cut' }),
               el('div', { class: 'kd-sign' },
-                el('p', { class: 'kd-for' }, `For ${k.to}`, k.toDept && el('span', { text: `, ${k.toDept}` })),
+                k.nameOnly ? el('p', { class: 'kd-for' }) : el('p', { class: 'kd-for' }, `For ${k.to}`, k.toDept && el('span', { text: `, ${k.toDept}` })),
                 el('p', { class: 'kd-from', text: `from ${k.from}${k.fromDept ? ', ' + k.fromDept : ''}` })))))),
         stubColumn(40 + mainW),
       ];
@@ -597,8 +815,20 @@
     ['spotlight', 1, 'Spotlight, after the reveal', 'Honorees carry a star once their names are out.'],
     ['kudos', 0, 'Kudos', 'Thanks from coworkers, collected ahead of time. Live, new ones can arrive during the party.'],
   ];
-  const ORDER = ['play', 'tonight', 'spotlight', 'spotlight', 'kudos', 'spotlight', 'spotlight', 'kudos'];
-  const HOLD = { play: 14000, tonight: 12000, spotlight: 9000, kudos: 11000 };
+  const SAMPLE_ORDER = ['play', 'tonight', 'spotlight', 'spotlight', 'kudos', 'spotlight', 'spotlight', 'kudos'];
+  const LIVE_ORDER = [
+    'play', 'honoree', 'guess', 'reveal', 'team', 'kudos', 'honoree', 'team', 'kudos',
+    'spotlight', 'guess', 'reveal', 'honoree', 'team', 'kudos', 'kudos',
+    'tonight', 'honoree', 'team', 'guess', 'reveal', 'kudos', 'honoree', 'team', 'kudos', 'spotlight',
+  ];
+  const HOLD = { play: 14000, tonight: 12000, spotlight: 9000, kudos: 11000, honoree: 10000, guess: 8000, reveal: 8000, team: 8000 };
+  const SOURCE = { honoree: 'honorees', guess: 'guess', reveal: 'guess', team: 'team', spotlight: 'spotlight', kudos: 'kudos' };
+  const hasContent = (kind) => {
+    if (!SOURCE[kind]) return true;
+    if (!SHOWDATA.live) return kind === 'spotlight' || kind === 'kudos';
+    return SHOWDATA[SOURCE[kind]].length > 0;
+  };
+  const ORDER = () => (SHOWDATA.live ? LIVE_ORDER : SAMPLE_ORDER).filter(hasContent);
 
   // A still for the page of screens. The caption beside it says what it shows.
   function preview(kind, index) {
@@ -606,6 +836,16 @@
     node.setAttribute('aria-hidden', 'true');
     return node;
   }
+  const LIVE_SHOW = [
+    ['play', 0, 'The invitation', 'Comes round about once a minute, with a code large enough to scan from across the room.'],
+    ['honoree', 0, 'Exemplary Employees', 'Photo, name and department. One card for each of the ten.'],
+    ['guess', 0, 'Guess who', 'Baby and throwback photos from the department heads.'],
+    ['reveal', 0, 'Guess who: the answer', 'Name and department, with their current photo as a small tile.'],
+    ['team', 0, 'Team photos', 'Departments take turns.'],
+    ['spotlight', 0, 'Spotlight', 'Department heads who sent a current photo and a line.'],
+    ['kudos', 0, 'Thank-yous', 'From the signup sheet and the form. Long ones shrink to fit.'],
+    ['tonight', 0, 'Tonight', 'The schedule.'],
+  ];
 
   function fit(holder, node, width, height) {
     const k = Math.min(width / 1920, height / 1080) * NUDGE;
@@ -618,18 +858,21 @@
   function fitFrames() {
     for (const frame of root.querySelectorAll('.frame')) {
       const node = frame.firstElementChild;
-      if (node) node.style.transform = `scale(${frame.clientWidth / 1920})`;
+      if (node) { node.style.transform = `scale(${frame.clientWidth / 1920})`; if (!node.dataset.fitted) { fitText(node); node.dataset.fitted = '1'; } }
     }
   }
 
   function viewGallery() {
-    const frames = SHOW.map(([kind, index, name, note]) => el('li', null,
+    const list = SHOWDATA.live ? LIVE_SHOW.filter(([k]) => hasContent(k)) : SHOW;
+    const frames = list.map(([kind, index, name, note]) => el('li', null,
       el('div', { class: 'frame' }, preview(kind, index),
         el('button', { class: 'frame-hit', type: 'button', 'aria-label': `Play the loop, starting at ${name}`, onclick: () => openTheater(kind, index) })),
       el('p', { class: 'cap' }, el('b', { text: name }), el('span', { text: note }))));
     return el('main', { class: 'gallery' },
       el('h1', { class: 'g-title', text: `${EVENT.title} TV screens` }),
-      el('p', { class: 'g-sub', text: 'What the suite TVs show, at their real shape. The people, their lines and the kudos are samples.' }),
+      el('p', { class: 'g-sub', text: SHOWDATA.live
+        ? `What the suite TVs show, at their real shape, from what is in the database now: ${SHOWDATA.honorees.length} honorees, ${SHOWDATA.guess.length} guess who, ${SHOWDATA.team.length} team photos, ${SHOWDATA.spotlight.length} spotlights, ${SHOWDATA.kudos.length} thank-yous.`
+        : 'What the suite TVs show, at their real shape. The people, their lines and the kudos are samples.' }),
       el('div', { class: 'g-tools' },
         el('button', { class: 'primary', type: 'button', onclick: () => openTheater('play', 0), text: 'Play the loop' }),
         DEMO && el('div', { class: 'seg', role: 'group', 'aria-label': 'Version' },
@@ -645,12 +888,14 @@
         : 'On a TV, add #loop to the end of this address.' }));
   }
 
+  const COUNT = {};
   function nextScene() {
-    const kind = ORDER[S.step % ORDER.length];
+    const order = ORDER();
+    const kind = order[S.step % order.length];
     S.step += 1;
-    let index = 0;
-    if (kind === 'spotlight') { index = S.sp; S.sp += 1; }
-    if (kind === 'kudos') { index = S.kd; S.kd += 1; }
+    if (kind === 'reveal') return [kind, Math.max(0, (COUNT.guess || 1) - 1)];   // the answer to the guess just shown
+    const index = COUNT[kind] || 0;
+    COUNT[kind] = index + 1;
     return [kind, index];
   }
 
@@ -666,6 +911,7 @@
     fresh.style.transform = holder.firstElementChild ? holder.firstElementChild.style.transform : '';
     const old = holder.firstElementChild;
     holder.append(fresh);
+    fitText(fresh);
     if (!old) fitTheater();
     if (old) setTimeout(() => old.remove(), REDUCED ? 0 : 750);
     clearTimeout(S.timer);
@@ -694,10 +940,10 @@
 
   function openTheater(kind, index) {
     S.theater = true; S.chrome = true;
-    const at = ORDER.indexOf(kind);
+    const at = ORDER().indexOf(kind);
     S.step = at === -1 ? 0 : at + 1;
-    S.sp = kind === 'spotlight' ? index + 1 : 0;
-    S.kd = kind === 'kudos' ? index + 1 : 0;
+    for (const k of Object.keys(COUNT)) delete COUNT[k];
+    COUNT[kind === 'reveal' ? 'guess' : kind] = index + 1;
     render();
     showScene(kind, index);
     showChrome();
@@ -720,9 +966,10 @@
 
   function render() {
     if (STILL) {
-      const kind = scenes[params.get('scene')] ? params.get('scene') : 'play';
+      const kind = scenes[params.get('scene')] && hasContent(params.get('scene')) ? params.get('scene') : 'play';
       const node = stage(kind, Number(params.get('i')) || 0, false);
       root.replaceChildren(node);
+      fitText(node);
       return;
     }
     root.replaceChildren(S.theater ? viewTheater() : viewGallery());
@@ -734,13 +981,21 @@
 
   // On a TV: no buttons, no page, just the loop.
   function startTv() {
-    S.theater = true; S.chrome = false; S.step = 1; S.sp = 0; S.kd = 0;
+    S.theater = true; S.chrome = false; S.step = 1;
+    for (const k of Object.keys(COUNT)) delete COUNT[k];
     render();
     showScene('play', 0);
   }
 
   if (!DEMO && !STILL) { pollRoom(); S.poll = setInterval(pollRoom, 15000); }
-  if (!STILL && LOOP) startTv(); else render();
+  // The invitation needs no data, so a TV starts on it at once while the photos come down.
+  if (!STILL && LOOP) startTv(); else if (!STILL) render();
+  loadShow().then((ok) => {
+    if (STILL) { render(); document.documentElement.dataset.ready = '1'; return; }
+    if (ok && !S.theater) render();
+    document.documentElement.dataset.ready = '1';
+  });
+  setInterval(() => { loadShow().then((ok) => { if (ok && !S.theater) render(); }); }, 5 * 60 * 1000);
 })();
 </script>
 </body>
