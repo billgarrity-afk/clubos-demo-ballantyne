@@ -444,7 +444,6 @@
 
   const DEMO = !CONFIG.apiBase;
   const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-  const CAN_PRINT = !FRAMED && typeof window.print === 'function';
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NUDGE = Math.min(1.2, Math.max(.5, Number(params.get('scale')) || 1));   // for players that misreport their size
   const STILL = params.get('still') === '1';                                      // one scene, no chrome, for rendering files
@@ -486,8 +485,8 @@
   // What the room looks like right now
   // ---------------------------------------------------------------------
   const S = {
-    live: DEMO ? params.get('live') === '1' : true,   // live counts and the "now" mark
-    room: DEMO ? { players: 87, tickets_earned: 412 } : null,
+    live: true,                                        // the event runs live: the "now" mark on Jan 5, real counts once the game is hosted
+    room: null,
     theater: false, chrome: false, at: null,
     step: 0, sp: 0, kd: 0, timer: null, hideTimer: null, poll: null,
   };
@@ -498,7 +497,6 @@
   function nowIndex() {
     if (params.get('now') !== null) { const n = Number(params.get('now')); return Number.isInteger(n) ? n : -1; }
     if (!S.live) return -1;
-    if (DEMO) return 5;
     try {
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
       const get = (t) => parts.find((p) => p.type === t).value;
@@ -810,7 +808,7 @@
   // ---------------------------------------------------------------------
   const SHOW = [
     ['play', 0, 'The invitation', 'Comes round about once a minute, with a code large enough to scan from across the room.'],
-    ['tonight', 0, 'Tonight', 'The schedule. Live, it marks what is on now. As files, it is a plain list, or one still per block.'],
+    ['tonight', 0, 'Tonight', 'The schedule. On the night it marks what is on now.'],
     ['spotlight', 0, 'Spotlight', 'Everyone gets a turn, about ten seconds each. Photos replace the initials.'],
     ['spotlight', 1, 'Spotlight, after the reveal', 'Honorees carry a star once their names are out.'],
     ['kudos', 0, 'Kudos', 'Thanks from coworkers, collected ahead of time. Live, new ones can arrive during the party.'],
@@ -875,17 +873,9 @@
         : 'What the suite TVs show, at their real shape. The people, their lines and the kudos are samples.' }),
       el('div', { class: 'g-tools' },
         el('button', { class: 'primary', type: 'button', onclick: () => openTheater('play', 0), text: 'Play the loop' }),
-        DEMO && el('div', { class: 'seg', role: 'group', 'aria-label': 'Version' },
-          el('button', { type: 'button', 'aria-pressed': String(!S.live), onclick: () => { S.live = false; render(); }, text: 'As files' }),
-          el('button', { type: 'button', 'aria-pressed': String(S.live), onclick: () => { S.live = true; render(); }, text: 'Live' })),
-        CAN_PRINT && el('button', { class: 'quiet', type: 'button', onclick: () => window.print(), text: 'Print or save as PDF' })),
-      DEMO && el('p', { class: 'g-mode', text: S.live
-        ? 'Live: the screens count players and tickets as they happen, and mark what is on now. Needs the stadium to run a web page.'
-        : 'As files: stills and loops handed to the stadium ahead of time. This is the plan of record.' }),
+      ),
       el('ol', { class: 'g-list' }, frames),
-      el('p', { class: 'g-foot', text: DEMO
-        ? 'The code on these screens opens the phone demo. On the night it opens the real game.'
-        : 'On a TV, add #loop to the end of this address.' }));
+      el('p', { class: 'g-foot', text: 'On a TV, open staffnight.ballantyne.clubhousectv.com/loop' }));
   }
 
   const COUNT = {};
@@ -903,10 +893,6 @@
     const holder = root.querySelector('.stage-holder');
     if (!holder) return;
     S.at = [kind, index];
-    if (DEMO && S.live && S.room) {              // the demo room fills up slowly
-      const more = S.room.players < CONTENT.headcount ? Math.floor(Math.random() * 3) : 0;
-      S.room = { players: S.room.players + more, tickets_earned: S.room.tickets_earned + more + Math.floor(Math.random() * 9) };
-    }
     const fresh = stage(kind, index, !REDUCED);
     fresh.style.transform = holder.firstElementChild ? holder.firstElementChild.style.transform : '';
     const old = holder.firstElementChild;
