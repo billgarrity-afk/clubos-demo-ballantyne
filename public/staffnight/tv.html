@@ -324,7 +324,7 @@
     baseTickets: 1,
     ticketsPerCorrect: 1,
     agenda: [
-      { time: '6:00', label: 'Sir Purr and Sir Minty greet you, until 6:30' },
+      { time: '6:15', label: 'Sir Purr and Sir Minty greet you, until 6:45' },
       { time: '7:00', label: 'Announcements' },
       { time: '7:15', label: 'Group photo on the field' },
       { time: '7:25', label: 'Staff photos and Employee of the Year' },
@@ -436,6 +436,7 @@
       if (!res.ok) return false;
       const body = await res.json();
       if (!body || !body.ok || !Array.isArray(body.entries)) return false;
+      if (Array.isArray(body.agenda) && body.agenda.length) EVENT.agenda = body.agenda;   // schedule lives in sn_forms.agenda
       const paths = body.entries.map((e) => e.photo).filter(Boolean);
       for (let i = 0; i < paths.length; i += 4) await Promise.all(paths.slice(i, i + 4).map(loadPhoto));
       const keep = new Set(paths);                 // anything pulled or rejected since leaves the screens
