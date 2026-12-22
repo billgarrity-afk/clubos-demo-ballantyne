@@ -202,6 +202,37 @@
   .empty { padding: 28px 0; color: var(--cream-dim); }
   .desk-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-top: 18px; color: var(--cream-dim); font: 400 14px/1.4 var(--body); }
 
+  /* ---------- thank-yous and photos during the party ---------- */
+  .post { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .post h2 { font: 600 24px/1.1 var(--display); }
+  .post > p { margin-top: 6px; color: var(--cream-dim); font: 400 16px/1.45 var(--body); }
+  .post-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .post-acts .quiet { min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .post-acts svg { width: 20px; height: 20px; color: var(--gold-text); }
+  .mine { margin-top: 16px; }
+  .mine li { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); font: 400 15px/1.35 var(--body); }
+  .mine li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .mine .st { flex: none; font-weight: 500; color: var(--cream-dim); }
+  .mine .st.is-on { color: var(--gold-text); }
+  .post-link { margin-top: 18px; }
+  .compose .joinform { margin-top: 22px; }
+  .compose h1 { margin-top: 26px; font: 700 46px/.95 var(--display); }
+  .compose .lede { margin-top: 10px; color: var(--cream-dim); font: 400 16px/1.45 var(--body); max-width: 24em; }
+  .compose label { margin-top: 18px; }
+  .compose label:first-child { margin-top: 0; }
+  textarea.field { height: auto; min-height: 132px; padding: 14px 16px; font: 400 18px/1.4 var(--body); resize: vertical; }
+  .count { margin-top: 6px; text-align: right; font: 400 13px/1 var(--body); color: var(--cream-dim); font-variant-numeric: tabular-nums; }
+  .pick { display: grid; place-items: center; gap: 8px; width: 100%; min-height: 180px; margin-top: 8px; border: 1.5px dashed var(--line); border-radius: 16px; background: var(--moss); color: var(--cream-dim); font: 500 16px/1.3 var(--body); text-align: center; position: relative; overflow: hidden; }
+  .pick svg { width: 34px; height: 34px; color: var(--gold-text); }
+  .pick img { display: block; width: 100%; max-height: 52vh; object-fit: contain; background: #000; }
+  .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .sent { margin: auto 0; padding: 40px 0; }
+  .sent svg { width: 44px; height: 44px; color: var(--gold); }
+  .sent h1 { margin-top: 14px; font: 700 46px/1 var(--display); }
+  .sent p { margin-top: 12px; font: 400 18px/1.5 var(--body); color: var(--cream-dim); max-width: 22em; }
+  .sent .quiet, .sent .primary { width: 100%; margin-top: 12px; }
+  .sent .primary { margin-top: 26px; }
+
   @media (max-width: 520px) {
     .totals { grid-template-columns: repeat(2, 1fr); }
     .row { flex-wrap: wrap; }
@@ -267,6 +298,8 @@
     const paths = {
       check: '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
       ticket: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 6.5v11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2.4"/>',
+      heart: '<path d="M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+      camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.5-2h5.4l1.5 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
       share: '<rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
     };
     return svg(`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name]}</svg>`);
@@ -347,6 +380,8 @@
     joinError: '', joinBusy: false, ticketShown: false, sharing: false, copied: '',
     poll: null,
   };
+  // Thank-yous and photos sent during the party. Each waits for the host before it reaches the screens.
+  const L = { posts: 'off', mine: [], compose: null, draft: null, busy: false, error: '', sent: null };
   try { G.pending = JSON.parse(store.get(PENDING_KEY) || '{}') || {}; } catch (e) { G.pending = {}; }
   const savePending = () => store.set(PENDING_KEY, JSON.stringify(G.pending));
 
@@ -391,6 +426,7 @@
       takeState(body, false);
       render();
       if (pendingCount()) flush();
+      liveInfo();
     } catch (e) {
       G.view = e instanceof Broken ? 'broken' : 'unreachable';
       render();
@@ -406,7 +442,9 @@
       const before = G.view;
       const typing = G.view === 'join' && document.activeElement && document.activeElement.id === 'name';
       takeState(body, true);
+      liveInfo();
       if (typing && G.view === 'join') return;
+      if (L.compose) return;
       if (G.view !== before || G.view === 'ticket' || G.view === 'soon') render();
     } catch (e) { /* stay on what we have */ }
   }
@@ -417,7 +455,7 @@
     try {
       const body = await api('sn_join', { p_event: CONFIG.eventId, p_device: deviceToken(), p_name: name, p_source: SOURCE });
       G.joinBusy = false;
-      if (body.ok) { takeState(body, false); render(); window.scrollTo(0, 0); return; }
+      if (body.ok) { takeState(body, false); render(); window.scrollTo(0, 0); liveInfo(); return; }
       if (body.error === 'closed' || body.error === 'not_yet') { G.event = body.event || G.event; G.view = body.error === 'closed' ? 'closed' : 'soon'; render(); return; }
       G.joinError = {
         bad_name: 'Add your first and last name to start.',
@@ -503,6 +541,215 @@
     G.flushing = false;
     G.flushDelay = 2000;
     render();
+  }
+
+  // ---------------------------------------------------------------------
+  // Thank-yous and photos during the party
+  // ---------------------------------------------------------------------
+  const LIMIT = { to: 60, text: 180, caption: 90 };
+  const newBatch = () => {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  };
+  const canPost = () => !!G.player && L.posts === 'open';
+
+  async function liveInfo() {
+    if (!G.player) return;
+    try {
+      const body = await api('sn_live_info', { p_event: CONFIG.eventId, p_device: deviceToken() });
+      if (!body.ok) return;
+      const changed = body.posts !== L.posts || JSON.stringify(body.mine) !== JSON.stringify(L.mine);
+      L.posts = body.posts; L.mine = body.mine || [];
+      if (changed && !L.compose && route() === 'game' && (G.view === 'ticket' || G.view === 'play')) {
+        const y = window.scrollY; render(); window.scrollTo(0, y);
+      }
+    } catch (e) { /* try again on the next check */ }
+  }
+
+  function openCompose(kind) {
+    L.compose = kind; L.error = ''; L.sent = null;
+    L.draft = { batch: newBatch(), to: '', text: '', caption: '', file: null, preview: null, w: 0, h: 0 };
+    render(); window.scrollTo(0, 0);
+  }
+  function closeCompose() {
+    if (L.draft && L.draft.preview) URL.revokeObjectURL(L.draft.preview);
+    L.compose = null; L.draft = null; L.sent = null; L.error = ''; L.busy = false;
+    render(); window.scrollTo(0, 0);
+  }
+
+  // Phone photos are large. Send a copy no wider than 1600 pixels; it is plenty for the suite TVs.
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+  async function shrink(img) {
+    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+    if (!blob) throw new Error('unreadable');
+    return { blob, w, h };
+  }
+  async function pickPhoto(file) {
+    if (!file) return;
+    L.error = '';
+    try {
+      const { img, url } = await loadImage(file);
+      const out = await shrink(img);
+      if (L.draft.preview) URL.revokeObjectURL(L.draft.preview);
+      URL.revokeObjectURL(url);
+      L.draft.file = out.blob; L.draft.w = out.w; L.draft.h = out.h;
+      L.draft.preview = URL.createObjectURL(out.blob);
+      L.draft.batch = newBatch();
+    } catch (e) {
+      L.error = 'That photo would not open. Try another one.';
+    }
+    render();
+  }
+
+  async function upload(path, blob) {
+    const base = CONFIG.apiBase.replace(/\/rest\/v1$/, '/storage/v1');
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 60000);
+    try {
+      const res = await fetch(`${base}/object/sn-inbox/${path}`, { method: 'POST', signal: ctrl.signal,
+        headers: { apikey: CONFIG.apiKey, authorization: 'Bearer ' + CONFIG.apiKey, 'content-type': 'image/jpeg', 'x-upsert': 'false' }, body: blob });
+      // 409: it is already there from an earlier try.
+      if (!res.ok && res.status !== 409) throw new Retryable('upload ' + res.status);
+    } catch (e) { throw e instanceof Retryable ? e : new Retryable('network'); }
+    finally { clearTimeout(timer); }
+  }
+
+  const POST_ERRORS = {
+    posts_not_yet: 'Thank-yous and photos open at the party.',
+    posts_closed: 'Thank-yous and photos have closed for tonight.',
+    posts_off: 'Thank-yous and photos are not on for this game.',
+    slow_down: 'You have sent a lot tonight. Try again in a little while.',
+    full: 'The screens are full for tonight.',
+    bad_to: 'Add the name of the person you are thanking.',
+    bad_text: 'Write a few words (up to 180 letters).',
+    bad_photo: 'That photo would not send. Try another one.',
+  };
+
+  async function sendPost() {
+    const d = L.draft;
+    if (!d || L.busy) return;
+    const kudos = L.compose === 'kudos';
+    const to = d.to.replace(/\s+/g, ' ').trim();
+    const text = d.text.replace(/\s+/g, ' ').trim();
+    const caption = d.caption.replace(/\s+/g, ' ').trim();
+    if (kudos && to.length < 2) { L.error = POST_ERRORS.bad_to; render(); return; }
+    if (kudos && text.length < 3) { L.error = 'Write a few words for them.'; render(); return; }
+    if (!kudos && !d.file) { L.error = 'Choose a photo first.'; render(); return; }
+    L.busy = true; L.error = ''; render();
+    const post = kudos
+      ? { batch: d.batch, kind: 'kudos', to, text }
+      : { batch: d.batch, kind: 'photo', caption: caption || null, photo: { mime: 'image/jpeg', bytes: d.file.size, w: d.w, h: d.h } };
+    try {
+      const body = await api('sn_live_post', { p_event: CONFIG.eventId, p_device: deviceToken(), p_post: post }, 12000);
+      if (!body.ok) {
+        L.busy = false;
+        if (body.error === 'not_joined') { closeCompose(); boot(); return; }
+        if (/^posts_/.test(body.error || '')) L.posts = body.error.slice(6);
+        L.error = POST_ERRORS[body.error] || 'That did not send. Try again.';
+        render(); return;
+      }
+      L.mine = body.mine || L.mine;
+      if (body.upload) {
+        await upload(body.upload, d.file);
+        const done = await api('sn_live_finish', { p_event: CONFIG.eventId, p_device: deviceToken(), p_batch: d.batch }, 12000);
+        if (!done.ok || !done.stored) throw new Retryable('not stored');
+        L.mine = done.mine || L.mine;
+      }
+      L.busy = false;
+      L.sent = kudos ? { kind: 'kudos', to } : { kind: 'photo' };
+      if (d.preview) URL.revokeObjectURL(d.preview);
+      L.draft = null;
+      say('Sent.');
+      render(); window.scrollTo(0, 0);
+    } catch (e) {
+      L.busy = false;
+      L.error = e instanceof Broken ? 'That did not send. Tell a host.' : 'No signal right now. Your post is still here: tap Send again.';
+      render();
+    }
+  }
+
+  const MINE_STATUS = { sending: 'Sending', waiting: 'Waiting for approval', shown: 'On the screens', not_shown: 'Not used' };
+  function postSection() {
+    if (!G.player || L.posts === 'off') return null;
+    const list = L.mine.length ? el('ul', { class: 'mine', 'aria-label': 'What you sent' }, L.mine.map((m) =>
+      el('li', null,
+        el('span', { text: m.kind === 'kudos' ? `Thank-you to ${m.to}` : (m.text ? `Photo: ${m.text}` : 'Photo') }),
+        el('span', { class: 'st' + (m.status === 'shown' ? ' is-on' : ''), text: MINE_STATUS[m.status] || '' })))) : null;
+    if (L.posts === 'not_yet') return null;
+    if (L.posts === 'closed') return list ? el('section', { class: 'post' }, el('h2', { text: 'What you sent' }), list) : null;
+    return el('section', { class: 'post' },
+      el('h2', { text: 'Thank someone tonight' }),
+      el('p', { text: 'Send a thank-you or a photo to the suite screens. Each one is approved before it goes up.' }),
+      el('div', { class: 'post-acts' },
+        el('button', { class: 'quiet', type: 'button', onclick: () => openCompose('kudos') }, icon('heart'), 'Thank-you'),
+        el('button', { class: 'quiet', type: 'button', onclick: () => openCompose('photo') }, icon('camera'), 'Photo')),
+      list);
+  }
+
+  // A fresh keystroke clears an old complaint.
+  function clearError() { if (!L.error) return; L.error = ''; const e = app.querySelector('.compose .err'); if (e) e.textContent = ''; }
+
+  function counter(input, out, max) {
+    const paint = () => { out.textContent = `${input.value.length} / ${max}`; };
+    input.addEventListener('input', paint); paint();
+    return out;
+  }
+
+  function viewCompose() {
+    if (L.sent) {
+      const what = L.sent.kind === 'kudos' ? `Your thank-you to ${L.sent.to} is in.` : 'Your photo is in.';
+      return el('main', { class: 'shell' }, bar(null),
+        el('div', { class: 'sent', role: 'status' }, icon('check'),
+          el('h1', { text: 'Sent' }),
+          el('p', { text: `${what} Once it is approved it goes on the suite screens, usually within a few minutes.` }),
+          el('button', { class: 'primary', type: 'button', onclick: closeCompose, text: 'Back to my tickets' }),
+          el('button', { class: 'quiet', type: 'button', onclick: () => openCompose(L.sent.kind), text: L.sent.kind === 'kudos' ? 'Thank someone else' : 'Send another photo' })));
+    }
+    const d = L.draft;
+    const kudos = L.compose === 'kudos';
+    let fields;
+    if (kudos) {
+      const to = el('input', { class: 'field', id: 'post-to', type: 'text', autocomplete: 'off', autocapitalize: 'words', maxlength: String(LIMIT.to), placeholder: 'Their name', oninput: (ev) => { d.to = ev.target.value; clearError(); } });
+      to.value = d.to;
+      const text = el('textarea', { class: 'field', id: 'post-text', maxlength: String(LIMIT.text), placeholder: 'Thanks for…', oninput: (ev) => { d.text = ev.target.value; clearError(); } });
+      text.value = d.text;
+      fields = [el('label', { for: 'post-to', text: 'Who are you thanking?' }), to,
+        el('label', { for: 'post-text', text: 'Your message' }), text, counter(text, el('p', { class: 'count', 'aria-hidden': 'true' }), LIMIT.text)];
+    } else {
+      const file = el('input', { type: 'file', accept: 'image/*', 'aria-label': d.preview ? 'Choose a different photo' : 'Choose a photo', onchange: (ev) => pickPhoto(ev.target.files && ev.target.files[0]) });
+      const cap = el('input', { class: 'field', id: 'post-cap', type: 'text', autocomplete: 'off', maxlength: String(LIMIT.caption), placeholder: 'Optional', oninput: (ev) => { d.caption = ev.target.value; clearError(); } });
+      cap.value = d.caption;
+      fields = [el('label', { text: 'Your photo' }),
+        el('div', { class: 'pick' }, d.preview ? el('img', { src: d.preview, alt: 'Your photo' }) : [icon('camera'), el('span', { text: 'Take a photo or choose one' })], file),
+        d.preview && el('p', { class: 'hint', text: 'Tap the photo to choose a different one.' }),
+        el('label', { for: 'post-cap', text: 'A caption' }), cap];
+    }
+    const name = G.player ? G.player.name : '';
+    return el('main', { class: 'shell compose' },
+      bar(null),
+      el('h1', { text: kudos ? 'Send a thank-you' : 'Share a photo' }),
+      el('p', { class: 'lede', text: kudos
+        ? `It shows on the suite screens with your name, ${name}, once it is approved.`
+        : 'From tonight, please, and of people happy to be on the big screen. It shows with your name once it is approved.' }),
+      el('form', { class: 'joinform', novalidate: true, onsubmit: (ev) => { ev.preventDefault(); sendPost(); } },
+        fields,
+        el('p', { class: 'err', role: 'alert', text: L.error }),
+        el('button', { class: 'primary', type: 'submit', disabled: L.busy, text: L.busy ? 'Sending…' : 'Send' })),
+      el('button', { class: 'linkish', type: 'button', onclick: closeCompose, text: 'Cancel' }));
   }
 
   // ---------------------------------------------------------------------
@@ -708,6 +955,7 @@
       el('h1', { class: 'prompt', tabindex: '-1', text: q.prompt }),
       el('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Answers' }, opts),
       el('div', { class: 'verdict' }, verdict),
+      canPost() && locked ? el('button', { class: 'linkish post-link', type: 'button', onclick: () => openCompose('kudos'), text: 'Send a thank-you or photo' }) : null,
       el('footer', { class: 'dock' },
         el('div', { class: 'tally', role: 'status', 'aria-label': `${tickets} ${plural(tickets, 'ticket', 'tickets')} so far` },
           el('b', { text: String(tickets) }),
@@ -772,6 +1020,7 @@
       missed ? el('p', { class: 'hint', text: `${countWord(missed)} ${plural(missed, 'answer', 'answers')} did not count because the game had closed.` }) : null,
       status,
       G.event.status === 'open' ? shareButton() : null,
+      postSection(),
       tonight(),
       review);
   }
@@ -948,7 +1197,8 @@
       document.title = 'Raffle desk';
     } else {
       document.title = (G.event && G.event.title) || 'Staff Night';
-      switch (G.view) {
+      switch (L.compose && G.player ? 'compose' : G.view) {
+        case 'compose': screen = viewCompose(); break;
         case 'soon': screen = viewSoon(); break;
         case 'join': screen = viewJoin(); break;
         case 'play': screen = viewPlay(); break;
@@ -960,7 +1210,7 @@
         default: screen = el('main', { class: 'shell' }, el('p', { class: 'loading', text: 'Staff Night' }));
       }
     }
-    const typing = document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
+    const typing = document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.type !== 'file' ? document.activeElement : null;
     const keep = typing ? { id: typing.id, type: typing.type, value: typing.value, at: typing.selectionStart } : null;
     app.replaceChildren(screen);
     const sheet = route() === 'game' ? shareSheet() : null;
