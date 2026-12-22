@@ -29,6 +29,7 @@
   .shell { max-width: 760px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)); }
   .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .bar-title { font: 600 21px/1.1 var(--display); }
+  .tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--gold); border-radius: 99px; color: var(--gold-text); font: 500 12px/1.4 var(--body); vertical-align: 2px; }
   .bar-side { font: 500 13px/1.2 var(--body); color: var(--cream-dim); white-space: nowrap; }
   h1.big { margin-top: 22px; font: 700 44px/1 var(--display); }
   .lede { margin-top: 10px; color: var(--cream-dim); max-width: 34em; }
@@ -88,6 +89,9 @@
     apiKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
     eventId: 'bcc-staff-night-2027',
   };
+  // ?e=demo is the rehearsal: posts sent from /play?e=rehearsal, opened with the rehearsal passcode.
+  const REHEARSAL = new URLSearchParams(location.search).get('e') === 'demo';
+  if (REHEARSAL) CONFIG.eventId = 'demo';
   const PASS_KEY = 'sn.host.pass.' + CONFIG.eventId;
   const app = document.getElementById('app');
   const toastBox = document.getElementById('toast');
@@ -214,7 +218,7 @@
   function viewLogin() {
     const input = el('input', { class: 'field', id: 'pass', type: 'password', autocomplete: 'current-password', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', placeholder: 'Passcode' });
     return el('main', { class: 'shell' },
-      el('div', { class: 'bar' }, el('span', { class: 'bar-title', text: 'Staff Night' })),
+      el('div', { class: 'bar' }, el('span', { class: 'bar-title' }, 'Staff Night', REHEARSAL && el('span', { class: 'tag', text: 'Rehearsal' }))),
       el('h1', { class: 'big', text: 'What\u2019s in the show' }),
       el('p', { class: 'lede', text: 'Every photo and thank-you that will appear on the suite screens, in one place. Enter the host passcode to open it.' }),
       el('form', { novalidate: true, onsubmit: (ev) => { ev.preventDefault(); const v = input.value.trim(); if (v.replace(/[^a-z0-9]/gi, '').length < 8) { S.error = 'That passcode did not work.'; render(); return; } S.pass = v; store.set(PASS_KEY, v); load(false); } },
@@ -266,7 +270,7 @@
     }
 
     return el('main', { class: 'shell' },
-      el('div', { class: 'bar' }, el('span', { class: 'bar-title', text: 'Staff Night' }), el('span', { class: 'bar-side', text: S.updated ? `Updated ${S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '' })),
+      el('div', { class: 'bar' }, el('span', { class: 'bar-title' }, 'Staff Night', REHEARSAL && el('span', { class: 'tag', text: 'Rehearsal' })), el('span', { class: 'bar-side', text: S.updated ? `Updated ${S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '' })),
       el('h1', { class: 'big', text: 'What\u2019s in the show' }),
       el('p', { class: 'lede', text: 'Everything here is on the suite screens unless you remove it. A removal takes it off the screens within a few minutes, and you can put it back.' }),
       el('div', { class: 'totals' },
@@ -291,7 +295,7 @@
     if (S.data) window.scrollTo(0, y);
   }
 
-  setInterval(() => { if (!document.hidden && S.pass && S.data && !Object.keys(S.working).length) load(true); }, 30000);
+  setInterval(() => { if (!document.hidden && S.pass && S.data && !Object.keys(S.working).length) load(true); }, 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.pass && S.data) load(true); });
   if (S.pass) load(false); else render();
 })();
