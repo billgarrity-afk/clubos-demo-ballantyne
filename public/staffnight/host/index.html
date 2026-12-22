@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="robots" content="noindex">
+<title>Staff Night host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --pitch: #101820; --moss: #18222E; --cream: #F5F7FA; --cream-dim: rgba(245,247,250,.68);
+    --line: rgba(245,247,250,.18); --gold: #0085CA; --gold-text: #4DB1EA; --gold-soft: rgba(0,133,202,.16);
+    --warn: #F2B544;
+    --display: "Cormorant Garamond", Georgia, serif;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--pitch); color: var(--cream); font: 400 16px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
+  h1, h2, p { margin: 0; }
+  button, input { font: inherit; color: inherit; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom)); }
+  .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .bar-title { font: 600 21px/1.1 var(--display); }
+  .bar-side { font: 500 13px/1.2 var(--body); color: var(--cream-dim); white-space: nowrap; }
+  h1.big { margin-top: 22px; font: 700 44px/1 var(--display); }
+  .lede { margin-top: 10px; color: var(--cream-dim); max-width: 34em; }
+  .field { display: block; width: 100%; margin-top: 8px; padding: 0 16px; height: 56px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--moss); font: 500 19px/1 var(--body); }
+  .field:focus { outline: none; border-color: var(--gold); }
+  label { display: block; margin-top: 24px; font: 600 15px/1.3 var(--body); }
+  .err { min-height: 22px; margin-top: 10px; font: 500 15px/1.4 var(--body); color: var(--gold-text); }
+  .primary { min-height: 52px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--gold); color: var(--pitch); font: 600 17px/1 var(--body); }
+  .primary.wide { width: 100%; }
+  .quiet { min-height: 42px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: transparent; font: 500 15px/1 var(--body); }
+  .linkish { padding: 6px 0; border: 0; background: none; color: var(--cream-dim); font: 500 14px/1.3 var(--body); text-decoration: underline; text-underline-offset: 3px; }
+  .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .total { padding: 12px; border: 1.5px solid var(--line); border-radius: 14px; }
+  .total b { display: block; font: 700 32px/1 var(--display); color: var(--gold); }
+  .total span { display: block; margin-top: 4px; font: 500 13px/1.2 var(--body); color: var(--cream-dim); }
+  .total.warn b { color: var(--warn); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 18px -18px 0; padding: 0 18px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 38px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; background: transparent; color: var(--cream-dim); font: 500 14px/1 var(--body); }
+  .chip[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--pitch); }
+  .chip b { font-weight: 600; margin-left: 4px; }
+  .section { margin-top: 26px; }
+  .section h2 { font: 600 24px/1.1 var(--display); }
+  .section .sub { margin-top: 4px; color: var(--cream-dim); font-size: 14px; }
+  .waiting { margin-top: 18px; padding: 14px; border: 1.5px dashed var(--warn); border-radius: 16px; }
+  .waiting h2 { color: var(--warn); }
+  .grid { display: grid; gap: 10px; margin-top: 12px; }
+  .card { display: flex; gap: 12px; padding: 12px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--moss); }
+  .card.is-removed { opacity: .55; border-style: dashed; background: transparent; }
+  .thumb { flex: none; width: 92px; height: 92px; border-radius: 10px; background: rgba(245,247,250,.06); overflow: hidden; display: grid; place-items: center; color: var(--cream-dim); font: 500 11px/1.2 var(--body); text-align: center; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.is-wide { width: 120px; }
+  .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .kind { font: 500 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); }
+  .who { font: 600 17px/1.25 var(--body); overflow-wrap: anywhere; }
+  .meta { font: 400 14px/1.3 var(--body); color: var(--cream-dim); overflow-wrap: anywhere; }
+  .text { margin-top: 2px; font: 400 15px/1.4 var(--body); overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+  .acts .primary { min-height: 40px; padding: 0 14px; font-size: 15px; }
+  .state { font: 500 13px/1.2 var(--body); color: var(--cream-dim); }
+  .state.off { color: var(--warn); }
+  .empty { padding: 24px 0; color: var(--cream-dim); }
+  .foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 26px; color: var(--cream-dim); font-size: 13px; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 14px; background: var(--cream); color: var(--pitch); font: 500 15px/1.2 var(--body); box-shadow: 0 12px 30px rgba(0,0,0,.4); max-width: calc(100% - 36px); }
+  .toast button { border: 0; background: none; color: var(--gold); font: 600 15px/1 var(--body); }
+  @media (max-width: 420px) { .thumb { width: 76px; height: 76px; } .thumb.is-wide { width: 96px; } .totals b { font-size: 28px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+(() => {
+  'use strict';
+  const CONFIG = {
+    base: 'https://wacpmyibhjefiukriwft.supabase.co',
+    apiKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
+    eventId: 'bcc-staff-night-2027',
+  };
+  const PASS_KEY = 'sn.host.pass.' + CONFIG.eventId;
+  const app = document.getElementById('app');
+  const toastBox = document.getElementById('toast');
+
+  function el(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat(Infinity)) { if (kid === null || kid === undefined || kid === false) continue; n.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+    return n;
+  }
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* nothing */ } },
+  };
+  const headers = () => ({ 'content-type': 'application/json', apikey: CONFIG.apiKey, authorization: 'Bearer ' + CONFIG.apiKey });
+
+  async function rpc(fn, args) {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(`${CONFIG.base}/rest/v1/rpc/${fn}`, { method: 'POST', cache: 'no-store', headers: headers(), body: JSON.stringify(args), signal: ctrl.signal });
+      if (!res.ok) throw new Error('http ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(t); }
+  }
+
+  const S = { pass: store.get(PASS_KEY) || '', data: null, error: '', busy: false, filter: 'all', working: {}, updated: null };
+
+  // ---------- photos: small copies, loaded a few at a time as they scroll into view ----------
+  const PHOTO = new Map(); const queue = []; let running = 0;
+  async function fetchPhoto(path) {
+    for (const url of [`${CONFIG.base}/storage/v1/render/image/authenticated/sn-inbox/${path}?width=300&height=300&resize=cover&quality=70`,
+                       `${CONFIG.base}/storage/v1/object/authenticated/sn-inbox/${path}`]) {
+      try { const r = await fetch(url, { headers: headers() }); if (r.ok) return URL.createObjectURL(await r.blob()); } catch (e) { /* try the next */ }
+    }
+    return null;
+  }
+  function pump() {
+    while (running < 4 && queue.length) {
+      const [path, img, holder] = queue.shift();
+      if (PHOTO.has(path)) { if (PHOTO.get(path)) { img.src = PHOTO.get(path); holder.replaceChildren(img); } continue; }
+      running += 1;
+      fetchPhoto(path).then((url) => { PHOTO.set(path, url); if (url) { img.src = url; holder.replaceChildren(img); } else holder.textContent = 'Photo did not load'; })
+        .finally(() => { running -= 1; pump(); });
+    }
+  }
+  const seen = new IntersectionObserver((items) => {
+    for (const it of items) if (it.isIntersecting) { seen.unobserve(it.target); const p = it.target.dataset.path; queue.push([p, el('img', { alt: '' }), it.target]); pump(); }
+  }, { rootMargin: '400px' });
+  function thumb(e) {
+    if (!e.photo) return null;
+    const wide = e.w && e.h && e.w > e.h * 1.15;
+    const holder = el('div', { class: 'thumb' + (wide ? ' is-wide' : ''), 'data-path': e.photo }, 'Loading');
+    if (PHOTO.get(e.photo)) holder.replaceChildren(el('img', { alt: '', src: PHOTO.get(e.photo) }));
+    else seen.observe(holder);
+    return holder;
+  }
+
+  // ---------- what each entry is ----------
+  const GROUPS = [
+    ['honoree', 'Exceptional Employees'], ['guess', 'Guess Who'], ['spotlight', 'Spotlight'],
+    ['team', 'Team photos'], ['kudos', 'Thank-yous'],
+  ];
+  function describe(e) {
+    const live = e.source === 'live';
+    switch (e.kind) {
+      case 'honoree': return { kind: 'Exceptional Employee', who: e.name, meta: e.dept };
+      case 'guess': return { kind: `Guess Who \u00b7 ${e.slot === 'baby' ? 'baby photo' : 'throwback'}`, who: e.name, meta: [e.dept, e.era].filter(Boolean).join(' \u00b7 '), text: e.body };
+      case 'spotlight': return { kind: 'Spotlight', who: e.name, meta: e.dept, text: e.body };
+      case 'team': return { kind: live ? 'Photo sent tonight' : 'Team photo', who: e.dept || e.name, meta: live ? `From ${e.name}` : null, text: e.body };
+      case 'kudos': {
+        const to = e.to_name ? `To ${e.to_name}` : 'To the team';
+        return { kind: e.name_only ? 'Shoutout' : live ? 'Thank-you sent tonight' : 'Thank-you', who: to, meta: [e.to_dept, e.name ? `from ${e.name}` : null].filter(Boolean).join(' \u00b7 '), text: e.name_only ? null : e.body };
+      }
+      default: return { kind: e.kind, who: e.name };
+    }
+  }
+
+  // ---------- actions ----------
+  let toastTimer = null;
+  function toast(text, undo) {
+    clearTimeout(toastTimer);
+    toastBox.replaceChildren(el('div', { class: 'toast', role: 'status' }, el('span', { text }), undo && el('button', { type: 'button', onclick: () => { toastBox.replaceChildren(); undo(); }, text: 'Undo' })));
+    toastTimer = setTimeout(() => toastBox.replaceChildren(), 6000);
+  }
+  async function act(e, action, quiet) {
+    if (S.working[e.id]) return;
+    S.working[e.id] = true; render();
+    try {
+      const body = await rpc('sn_host_set', { p_event: CONFIG.eventId, p_pass: S.pass, p_id: e.id, p_action: action });
+      if (body.ok) {
+        e.status = body.status; e.on_screen = body.on_screen; S.error = '';
+        if (!quiet) {
+          const back = action === 'remove' ? (e.source === 'live' ? 'restore' : 'restore') : 'remove';
+          const label = action === 'remove' ? 'Removed from the show.' : action === 'approve' ? 'Approved. It will be on the screens shortly.' : 'Back in the show.';
+          toast(label, () => act(e, back, true));
+        }
+      } else if (body.error === 'bad_pass') { signOut('That passcode no longer works.'); return; }
+      else S.error = 'That did not save. Pull to refresh and try again.';
+    } catch (err) { S.error = 'No signal. That did not save.'; }
+    delete S.working[e.id];
+    render();
+  }
+
+  async function load(quiet) {
+    if (!S.pass) { render(); return; }
+    if (!quiet) { S.busy = true; render(); }
+    try {
+      const body = await rpc('sn_host_list', { p_event: CONFIG.eventId, p_pass: S.pass });
+      S.busy = false;
+      if (body.ok) { S.data = body; S.error = ''; S.updated = new Date(); }
+      else if (body.error === 'bad_pass') { signOut('That passcode did not work.'); return; }
+      else S.error = 'Something went wrong. Try again.';
+    } catch (e) { S.busy = false; S.error = 'No signal. What you see may be out of date.'; }
+    render();
+  }
+  function signOut(msg) { S.pass = ''; S.data = null; store.del(PASS_KEY); S.error = msg || ''; render(); }
+
+  // ---------- screens ----------
+  function viewLogin() {
+    const input = el('input', { class: 'field', id: 'pass', type: 'password', autocomplete: 'current-password', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', placeholder: 'Passcode' });
+    return el('main', { class: 'shell' },
+      el('div', { class: 'bar' }, el('span', { class: 'bar-title', text: 'Staff Night' })),
+      el('h1', { class: 'big', text: 'What\u2019s in the show' }),
+      el('p', { class: 'lede', text: 'Every photo and thank-you that will appear on the suite screens, in one place. Enter the host passcode to open it.' }),
+      el('form', { novalidate: true, onsubmit: (ev) => { ev.preventDefault(); const v = input.value.trim(); if (v.replace(/[^a-z0-9]/gi, '').length < 8) { S.error = 'That passcode did not work.'; render(); return; } S.pass = v; store.set(PASS_KEY, v); load(false); } },
+        el('label', { for: 'pass', text: 'Host passcode' }), input,
+        el('p', { class: 'err', role: 'alert', text: S.error }),
+        el('button', { class: 'primary wide', type: 'submit', disabled: S.busy, text: S.busy ? 'Opening\u2026' : 'Open' })));
+  }
+
+  function card(e) {
+    const d = describe(e);
+    const removed = e.status === 'rejected';
+    const waiting = e.source === 'live' && e.status === 'pending';
+    const busy = !!S.working[e.id];
+    let acts;
+    if (waiting) acts = [el('button', { class: 'primary', type: 'button', disabled: busy, onclick: () => act(e, 'approve'), text: 'Approve' }), el('button', { class: 'quiet', type: 'button', disabled: busy, onclick: () => act(e, 'remove'), text: 'Remove' })];
+    else if (removed) acts = [el('span', { class: 'state off', text: 'Removed' }), el('button', { class: 'quiet', type: 'button', disabled: busy, onclick: () => act(e, 'restore'), text: 'Put back' })];
+    else acts = [el('span', { class: 'state', text: e.on_screen ? 'On the screens' : 'Not showing' }), el('button', { class: 'quiet', type: 'button', disabled: busy, onclick: () => act(e, 'remove'), text: 'Remove' })];
+    return el('article', { class: 'card' + (removed ? ' is-removed' : '') },
+      thumb(e),
+      el('div', { class: 'card-body' },
+        el('span', { class: 'kind', text: d.kind }),
+        el('span', { class: 'who', text: d.who || '' }),
+        d.meta && el('span', { class: 'meta', text: d.meta }),
+        d.text && el('p', { class: 'text', text: d.text }),
+        e.hold && el('span', { class: 'state off', text: 'On hold: kept off the screens' }),
+        el('div', { class: 'acts' }, acts)));
+  }
+
+  function viewShow() {
+    const all = S.data.entries;
+    const live = all.filter((e) => e.source === 'live' && e.status === 'pending');
+    const shown = all.filter((e) => e.status !== 'rejected' && !(e.source === 'live' && e.status === 'pending'));
+    const removed = all.filter((e) => e.status === 'rejected');
+    const count = (k) => shown.filter((e) => e.kind === k).length;
+    const chip = (key, label, n) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.filter === key), onclick: () => { S.filter = key; render(); window.scrollTo({ top: 0 }); } }, label, n !== undefined && el('b', { text: String(n) }));
+
+    let body;
+    if (S.filter === 'removed') {
+      body = el('section', { class: 'section' }, el('h2', { text: 'Removed' }), el('p', { class: 'sub', text: 'Off the screens. Tap Put back to show one again.' }),
+        removed.length ? el('div', { class: 'grid' }, removed.map(card)) : el('p', { class: 'empty', text: 'Nothing removed.' }));
+    } else {
+      const groups = GROUPS.filter(([k]) => S.filter === 'all' || S.filter === k);
+      body = groups.map(([k, label]) => {
+        const items = shown.filter((e) => e.kind === k);
+        if (!items.length && S.filter === 'all') return null;
+        return el('section', { class: 'section' }, el('h2', { text: label }),
+          items.length ? el('div', { class: 'grid' }, items.map(card)) : el('p', { class: 'empty', text: 'Nothing here yet.' }));
+      });
+    }
+
+    return el('main', { class: 'shell' },
+      el('div', { class: 'bar' }, el('span', { class: 'bar-title', text: 'Staff Night' }), el('span', { class: 'bar-side', text: S.updated ? `Updated ${S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '' })),
+      el('h1', { class: 'big', text: 'What\u2019s in the show' }),
+      el('p', { class: 'lede', text: 'Everything here is on the suite screens unless you remove it. A removal takes it off the screens within a few minutes, and you can put it back.' }),
+      el('div', { class: 'totals' },
+        el('div', { class: 'total' }, el('b', { text: String(shown.length) }), el('span', { text: 'In the show' })),
+        el('div', { class: 'total' + (live.length ? ' warn' : '') }, el('b', { text: String(live.length) }), el('span', { text: 'Waiting for you' })),
+        el('div', { class: 'total' }, el('b', { text: String(removed.length) }), el('span', { text: 'Removed' }))),
+      S.error && el('p', { class: 'err', role: 'alert', text: S.error }),
+      live.length ? el('section', { class: 'waiting' }, el('h2', { text: 'Sent tonight: waiting for you' }),
+        el('p', { class: 'sub', text: 'These go on the screens only after you approve them.' }),
+        el('div', { class: 'grid' }, live.map(card))) : null,
+      el('div', { class: 'chips', role: 'group', 'aria-label': 'Show' },
+        chip('all', 'Everything', shown.length), ...GROUPS.map(([k, label]) => chip(k, label, count(k))), chip('removed', 'Removed', removed.length)),
+      body,
+      el('div', { class: 'foot' },
+        el('button', { class: 'linkish', type: 'button', onclick: () => load(false), text: S.busy ? 'Refreshing\u2026' : 'Refresh' }),
+        el('button', { class: 'linkish', type: 'button', onclick: () => signOut(''), text: 'Lock this page' })));
+  }
+
+  function render() {
+    const y = window.scrollY;
+    app.replaceChildren(S.pass && S.data ? viewShow() : viewLogin());
+    if (S.data) window.scrollTo(0, y);
+  }
+
+  setInterval(() => { if (!document.hidden && S.pass && S.data && !Object.keys(S.working).length) load(true); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.pass && S.data) load(true); });
+  if (S.pass) load(false); else render();
+})();
+</script>
+</body>
+</html>
