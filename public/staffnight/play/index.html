@@ -5,39 +5,996 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <meta name="robots" content="noindex">
-<title>Staff Night Trivia</title>
+<title>Staff Night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; --pitch: #101820; --cream: #F5F7FA; --dim: rgba(245, 247, 250, .66); --line: rgba(245, 247, 250, .2); --blue: #0085CA; --blue-soft: #4DB1EA; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: var(--pitch); color: var(--cream); font: 400 18px/1.5 "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased; display: flex; align-items: center; justify-content: center;
-    padding: calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+  /* Staff Night phone game. One narrow column for a thumb; the raffle ticket is the only loud element. */
+  :root {
+    color-scheme: dark;
+    --pitch: #101820;
+    --moss: #18222E;
+    --cream: #F5F7FA;
+    --cream-dim: rgba(245, 247, 250, .68);
+    --line: rgba(245, 247, 250, .18);
+    --gold: #0085CA;
+    --gold-text: #4DB1EA;
+    --gold-soft: rgba(0, 133, 202, .16);
+    --ink: #0E161E;
+    --ink-dim: rgba(14, 22, 30, .62);
+    --display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  main { width: 100%; max-width: 420px; }
-  .ticket { border: 2px solid var(--line); border-radius: 22px; padding: 34px 28px 30px; background: linear-gradient(160deg, #17212C, #0C1218); }
-  .kicker { font: 600 14px/1 "DM Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--blue-soft); }
-  h1 { margin: 14px 0 0; font: 700 48px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: -.01em; }
-  p { margin: 18px 0 0; color: var(--dim); }
-  .when { margin-top: 26px; padding-top: 22px; border-top: 2px dashed var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-  .when span { color: var(--dim); font-size: 16px; }
-  .when b { font: 700 34px/1 "Cormorant Garamond", Georgia, serif; color: var(--blue); }
-  .foot { margin-top: 18px; font-size: 15px; text-align: center; }
+  * { box-sizing: border-box; }
+  html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { height: 100%; margin: 0; background: var(--pitch); color: var(--cream); font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  h1, h2, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button, input { font: inherit; color: inherit; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  #app { min-height: 100%; display: flex; flex-direction: column; }
+  .shell { flex: 1 0 auto; width: 100%; max-width: 480px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .shell.has-dock { padding-bottom: 0; }
+  .bar { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .bar-title { min-width: 0; font: 600 21px/1.1 var(--display); overflow-wrap: anywhere; }
+  .bar-side { flex: none; font: 500 14px/1.2 var(--body); color: var(--cream-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border: 1px solid var(--gold); border-radius: 99px; color: var(--gold-text); font: 500 12px/1.4 var(--body); vertical-align: 2px; }
+
+  .strip { display: flex; gap: 5px; margin: 16px 0 0; }
+  .stub { position: relative; flex: 1; height: 16px; border-radius: 3px; border: 1.5px solid var(--line); background: transparent; }
+  .stub::before, .stub::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--pitch); }
+  .stub::before { left: -4.5px; }
+  .stub::after { right: -4.5px; }
+  .stub.is-right { background: var(--gold); border-color: var(--gold); }
+  .stub.is-wrong { background: rgba(245, 247, 250, .26); border-color: transparent; }
+  .stub.is-wait { border-style: dashed; border-color: var(--gold); }
+  .stub.is-now { border-color: var(--cream); }
+
+  .hero { padding: 34px 0 6px; }
+  .hero-where { font: 500 15px/1.4 var(--body); color: var(--cream-dim); max-width: 22em; text-wrap: balance; }
+  .hero-title { margin-top: 10px; font: 700 clamp(60px, 20.5vw, 92px)/.86 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
+  .hero .strip { margin-top: 26px; max-width: 300px; }
+  .hero-lede { margin-top: 22px; font: 400 19px/1.45 var(--body); max-width: 21em; }
+  .hero-when { margin-top: 10px; font: 500 16px/1.4 var(--body); color: var(--gold-text); }
+
+  .joinform { margin-top: 30px; }
+  .joinform label { display: block; font: 600 15px/1.3 var(--body); }
+  .field { display: block; width: 100%; margin-top: 8px; padding: 0 16px; height: 58px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--moss); font: 500 19px/1 var(--body); color: var(--cream); }
+  .field::placeholder { color: rgba(245, 247, 250, .4); }
+  .field:focus { outline: none; border-color: var(--gold); }
+  .hint { margin-top: 8px; font: 400 14px/1.4 var(--body); color: var(--cream-dim); }
+  .err { min-height: 22px; margin-top: 10px; font: 500 15px/1.4 var(--body); color: var(--gold-text); }
+  .joinform .primary { width: 100%; margin-top: 6px; }
+
+  .primary { min-height: 58px; padding: 0 22px; border: 0; border-radius: 16px; background: var(--gold); color: var(--pitch); font: 600 18px/1 var(--body); }
+  .primary:disabled { opacity: .38; }
+  .quiet { min-height: 46px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 14px; background: transparent; color: var(--cream); font: 500 16px/1 var(--body); }
+  .linkish { padding: 8px 0; border: 0; background: none; color: var(--cream-dim); font: 500 15px/1.3 var(--body); text-decoration: underline; text-underline-offset: 3px; }
+
+  .share-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 14px; }
+  .share-btn svg { width: 20px; height: 20px; }
+
+  .tonight { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .tonight h2 { font: 600 24px/1.1 var(--display); }
+  .tonight ol { margin-top: 12px; }
+  .tonight li { display: flex; gap: 14px; padding: 7px 0; font: 400 16px/1.35 var(--body); }
+  .tonight time { flex: none; width: 3.1em; color: var(--gold-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .prompt { margin-top: 26px; font: 600 clamp(27px, 7.6vw, 33px)/1.14 var(--display); letter-spacing: -.005em; text-wrap: balance; }
+  .prompt:focus { outline: none; }
+  .opts { display: grid; gap: 10px; margin-top: 22px; }
+  .opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 16px; background: transparent; color: var(--cream); font: 500 18px/1.3 var(--body); text-align: left; transition: background-color .12s, border-color .12s, opacity .12s; }
+  .opt:disabled { color: var(--cream); opacity: 1; }
+  .opt-key { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--cream-dim); font: 500 14px/1 var(--mono); }
+  .opt-key svg { width: 16px; height: 16px; }
+  .opt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .opt-text { overflow-wrap: anywhere; }
+  .opt-note { font: 500 13px/1.2 var(--body); color: var(--cream-dim); }
+  .opt[aria-checked="true"] { border-color: var(--gold); background: var(--gold-soft); }
+  .opt[aria-checked="true"] .opt-key { background: var(--gold); border-color: var(--gold); color: var(--pitch); }
+  .opt.is-right { background: var(--gold); border-color: var(--gold); color: var(--pitch); font-weight: 600; }
+  .opt.is-right .opt-key { background: var(--pitch); border-color: var(--pitch); color: var(--gold-text); }
+  .opt.is-right .opt-note { color: rgba(16, 24, 32, .7); }
+  .opt.is-wrong { border-color: rgba(245, 247, 250, .5); background: transparent; }
+  .opt.is-wrong .opt-key { background: transparent; border-color: rgba(245, 247, 250, .5); color: var(--cream); }
+  .opt.is-wrong .opt-text { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: .78; }
+  .opt.is-dim { opacity: .4; }
+
+  .verdict { margin-top: 18px; min-height: 76px; scroll-margin-bottom: 128px; }
+  .verdict-line { font: 600 19px/1.3 var(--body); }
+  .verdict-line.is-right { color: var(--gold-text); }
+  .verdict-more { margin-top: 4px; font: 400 16px/1.45 var(--body); color: var(--cream-dim); }
+
+  .dock { position: sticky; bottom: 0; z-index: 2; margin: auto -20px 0; padding: 22px 20px calc(16px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 16px; background: linear-gradient(to top, var(--pitch) 70%, rgba(16, 24, 32, 0)); }
+  .tally { flex: none; display: flex; align-items: center; gap: 9px; }
+  .tally b { font: 700 40px/1 var(--display); color: var(--gold); font-variant-numeric: lining-nums; }
+  .tally span { font: 500 13.5px/1.25 var(--body); color: var(--cream-dim); }
+  .tally span i { display: block; font-style: normal; }
+  .dock .primary { flex: 1; }
+
+  .ticket-wrap { margin-top: 26px; }
+  .ticket { position: relative; overflow: hidden; border-radius: 20px; background: var(--cream); color: var(--ink); text-align: center; box-shadow: 0 22px 46px rgba(0, 0, 0, .38); }
+  .ticket-head { padding: 12px 20px 11px; background: var(--gold); color: var(--pitch); font: 600 italic 21px/1.1 var(--display); }
+  .ticket-main { padding: 20px 22px 6px; }
+  .ticket-count { font: 700 clamp(104px, 36vw, 150px)/.86 var(--display); color: var(--pitch); font-variant-numeric: lining-nums; }
+  .ticket-unit { margin-top: 6px; font: 600 17px/1.2 var(--body); }
+  .ticket-name { margin-top: 16px; font: 600 italic 30px/1.1 var(--display); overflow-wrap: anywhere; }
+  .ticket-cut { position: relative; margin: 20px 0 0; border-top: 2px dashed rgba(14, 22, 30, .3); }
+  .ticket-cut::before, .ticket-cut::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--pitch); }
+  .ticket-cut::before { left: -12px; }
+  .ticket-cut::after { right: -12px; }
+  .ticket-stub { padding: 16px 22px 20px; }
+  .ticket-ask { font: 500 15px/1.35 var(--body); color: var(--ink-dim); }
+  .ticket-code { margin-top: 6px; font: 500 34px/1 var(--mono); letter-spacing: .2em; text-indent: .2em; color: var(--pitch); }
+  .ticket.is-new { animation: print .75s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes print { from { transform: translateY(54px) rotate(-1.6deg); } to { transform: none; } }
+
+  .status { margin-top: 20px; display: flex; gap: 12px; align-items: flex-start; font: 500 17px/1.4 var(--body); }
+  .status svg { flex: none; width: 24px; height: 24px; margin-top: 1px; color: var(--gold); }
+  .notice { margin-top: 16px; padding: 14px 16px; border: 1.5px dashed var(--gold); border-radius: 14px; font: 400 16px/1.45 var(--body); }
+  .notice .quiet { margin-top: 12px; }
+
+  .answers { margin-top: 26px; border-top: 1px solid var(--line); }
+  .answers summary { padding: 16px 0; font: 600 17px/1.2 var(--body); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .answers summary::-webkit-details-marker { display: none; }
+  .answers summary::after { content: "+"; font: 400 24px/1 var(--body); color: var(--gold-text); }
+  .answers[open] summary::after { content: "\2212"; }
+  .answers li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .answers .q { font: 500 16px/1.35 var(--body); }
+  .answers .a { margin-top: 4px; font: 400 15px/1.4 var(--body); color: var(--cream-dim); }
+  .answers .a b { color: var(--gold-text); font-weight: 600; }
+
+  .message { margin: auto 0; padding: 40px 0; }
+  .message h1 { font: 700 44px/1 var(--display); }
+  .message p { margin-top: 14px; font: 400 18px/1.5 var(--body); color: var(--cream-dim); max-width: 22em; }
+  .message .primary { margin-top: 24px; }
+  .loading { margin: auto; font: 600 italic 26px/1 var(--display); color: var(--cream-dim); }
+
+  /* ---------- share sheet ---------- */
+  .sheet-back { position: fixed; inset: 0; z-index: 10; background: rgba(5, 9, 13, .78); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 480px; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--moss); text-align: center; animation: rise .22s ease-out both; }
+  @keyframes rise { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet h2 { font: 600 26px/1.1 var(--display); }
+  .sheet p { margin-top: 6px; color: var(--cream-dim); font: 400 16px/1.4 var(--body); }
+  .qr { display: block; width: min(68vw, 260px); height: auto; margin: 18px auto 0; padding: 14px; border-radius: 16px; background: #fff; }
+  .sheet-acts { display: grid; gap: 10px; margin-top: 18px; }
+  .sheet-acts .primary, .sheet-acts .quiet { width: 100%; }
+  .copied { min-height: 22px; margin-top: 8px; font: 500 15px/1.4 var(--body); color: var(--gold-text); }
+
+  /* ---------- raffle desk ---------- */
+  .shell.desk { max-width: 760px; }
+  .desk-title { font: 700 44px/1 var(--display); margin-top: 26px; text-wrap: balance; }
+  .desk-sub { margin-top: 8px; color: var(--cream-dim); }
+  .desk-login { margin-top: 26px; max-width: 420px; }
+  .desk-login .primary { width: 100%; margin-top: 6px; }
+  .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+  .total { padding: 12px 12px 11px; border: 1.5px solid var(--line); border-radius: 14px; }
+  .total b { display: block; font: 700 34px/1 var(--display); color: var(--gold); font-variant-numeric: lining-nums; }
+  .total span { display: block; margin-top: 5px; font: 500 13px/1.2 var(--body); color: var(--cream-dim); }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .tools .field { flex: 1 1 220px; margin-top: 0; height: 48px; font-size: 17px; }
+  .seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .seg button { min-height: 45px; padding: 0 14px; border: 0; background: transparent; font: 500 15px/1 var(--body); color: var(--cream-dim); }
+  .seg button[aria-pressed="true"] { background: var(--cream); color: var(--pitch); }
+  .confirm { margin-top: 14px; padding: 14px 16px; border: 1.5px solid var(--gold); border-radius: 14px; }
+  .confirm p { font: 500 16px/1.4 var(--body); }
+  .confirm div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .confirm .primary { min-height: 46px; font-size: 16px; }
+  .rows { margin-top: 18px; border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .row-who { flex: 1; min-width: 0; }
+  .row-name { font: 600 18px/1.25 var(--body); overflow-wrap: anywhere; }
+  .row-meta { margin-top: 3px; font: 400 14px/1.3 var(--body); color: var(--cream-dim); }
+  .row-meta code { font: 500 14px/1 var(--mono); letter-spacing: .12em; color: var(--cream); }
+  .row-flag { margin-top: 3px; font: 500 14px/1.3 var(--body); color: var(--gold-text); }
+  .row-count { flex: none; width: 1.6em; text-align: right; font: 700 34px/1 var(--display); color: var(--gold); font-variant-numeric: lining-nums; }
+  .row-act { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 132px; }
+  .row-act .primary { min-height: 46px; padding: 0 16px; font-size: 16px; width: 100%; }
+  .row-done { display: flex; align-items: center; gap: 6px; font: 600 15px/1.2 var(--body); }
+  .row-done svg { width: 18px; height: 18px; color: var(--gold); }
+  .row-act .linkish { padding: 4px 0; font-size: 14px; }
+  .empty { padding: 28px 0; color: var(--cream-dim); }
+  .desk-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-top: 18px; color: var(--cream-dim); font: 400 14px/1.4 var(--body); }
+
+  @media (max-width: 520px) {
+    .totals { grid-template-columns: repeat(2, 1fr); }
+    .row { flex-wrap: wrap; }
+    .row-act { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; min-width: 0; }
+    .row-act .primary { width: auto; flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <div class="ticket">
-    <div class="kicker">Ballantyne Staff Night</div>
-    <h1>Trivia opens at the party</h1>
-    <p>Ten questions on your phone. Every right answer is a raffle ticket, and you get one just for playing.</p>
-    <div class="when"><span>Tuesday, January 5</span><b>7:45</b></div>
-  </div>
-  <p class="foot">On the night, scan the code on any suite TV, or open this same page.</p>
-</main>
+<div id="app"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // The game lives in the Staff Night database. Questions, ticket rules, open and close times,
+  // and the schedule are rows there, so changing them needs no code.
+  const CONFIG = {
+    apiBase: 'https://wacpmyibhjefiukriwft.supabase.co/rest/v1',
+    apiKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
+    eventId: 'bcc-staff-night-2027',
+    collectFrom: 'Orhan or Matt',
+  };
+
+  const params = new URLSearchParams(location.search);
+  const LOCALHOST = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (LOCALHOST && params.get('api')) CONFIG.apiBase = params.get('api');                // test rigs only
+  if (/^[a-z0-9-]{1,60}$/.test(params.get('e') || '')) CONFIG.eventId = params.get('e'); // ?e=rehearsal
+  const SOURCE = /^[a-z0-9-]{1,30}$/.test(params.get('s') || '') ? params.get('s') : null;
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const QR = {"main":{"n":33,"d":"M0 0h7v1h-7zM8 0h2v1h-2zM13 0h3v1h-3zM18 0h1v1h-1zM21 0h1v1h-1zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h2v1h-2zM16 1h1v1h-1zM18 1h2v1h-2zM21 1h2v1h-2zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h3v1h-3zM14 2h2v1h-2zM17 2h2v1h-2zM21 2h1v1h-1zM24 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM12 3h1v1h-1zM15 3h3v1h-3zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h2v1h-2zM16 4h2v1h-2zM19 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h2v1h-2zM15 5h1v1h-1zM20 5h3v1h-3zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM17 7h1v1h-1zM19 7h4v1h-4zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h3v1h-3zM24 8h6v1h-6zM32 8h1v1h-1zM0 9h3v1h-3zM4 9h2v1h-2zM7 9h1v1h-1zM11 9h2v1h-2zM14 9h5v1h-5zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM29 9h3v1h-3zM1 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM13 10h4v1h-4zM18 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM29 10h1v1h-1zM31 10h1v1h-1zM0 11h3v1h-3zM4 11h2v1h-2zM8 11h4v1h-4zM13 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM24 11h2v1h-2zM31 11h1v1h-1zM1 12h1v1h-1zM3 12h5v1h-5zM9 12h2v1h-2zM13 12h1v1h-1zM15 12h2v1h-2zM19 12h3v1h-3zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h2v1h-2zM32 12h1v1h-1zM0 13h1v1h-1zM2 13h2v1h-2zM5 13h1v1h-1zM8 13h3v1h-3zM12 13h3v1h-3zM17 13h5v1h-5zM23 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM9 14h3v1h-3zM15 14h1v1h-1zM17 14h2v1h-2zM20 14h4v1h-4zM25 14h2v1h-2zM29 14h3v1h-3zM1 15h2v1h-2zM4 15h1v1h-1zM7 15h6v1h-6zM14 15h4v1h-4zM21 15h1v1h-1zM24 15h5v1h-5zM0 16h3v1h-3zM6 16h2v1h-2zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM20 16h5v1h-5zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM1 17h4v1h-4zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h2v1h-2zM18 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM29 17h2v1h-2zM1 18h1v1h-1zM4 18h3v1h-3zM8 18h1v1h-1zM12 18h2v1h-2zM15 18h1v1h-1zM17 18h1v1h-1zM23 18h2v1h-2zM27 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM0 19h1v1h-1zM3 19h1v1h-1zM8 19h1v1h-1zM11 19h11v1h-11zM23 19h1v1h-1zM25 19h3v1h-3zM2 20h3v1h-3zM6 20h2v1h-2zM9 20h2v1h-2zM13 20h3v1h-3zM18 20h1v1h-1zM21 20h2v1h-2zM24 20h1v1h-1zM26 20h4v1h-4zM0 21h2v1h-2zM4 21h2v1h-2zM7 21h4v1h-4zM12 21h1v1h-1zM16 21h1v1h-1zM22 21h3v1h-3zM27 21h1v1h-1zM31 21h1v1h-1zM2 22h3v1h-3zM6 22h5v1h-5zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h2v1h-2zM20 22h1v1h-1zM23 22h1v1h-1zM28 22h2v1h-2zM31 22h1v1h-1zM5 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM17 23h2v1h-2zM21 23h1v1h-1zM24 23h3v1h-3zM28 23h1v1h-1zM31 23h2v1h-2zM0 24h3v1h-3zM4 24h3v1h-3zM8 24h3v1h-3zM12 24h2v1h-2zM15 24h3v1h-3zM19 24h4v1h-4zM24 24h5v1h-5zM31 24h2v1h-2zM8 25h4v1h-4zM13 25h1v1h-1zM15 25h4v1h-4zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h2v1h-2zM0 26h7v1h-7zM8 26h2v1h-2zM14 26h3v1h-3zM18 26h1v1h-1zM21 26h2v1h-2zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM11 27h5v1h-5zM20 27h3v1h-3zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM16 28h1v1h-1zM19 28h4v1h-4zM24 28h6v1h-6zM31 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM13 29h1v1h-1zM17 29h2v1h-2zM21 29h1v1h-1zM24 29h1v1h-1zM26 29h4v1h-4zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h2v1h-2zM13 30h1v1h-1zM15 30h1v1h-1zM18 30h1v1h-1zM21 30h2v1h-2zM25 30h4v1h-4zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM10 31h2v1h-2zM13 31h1v1h-1zM15 31h3v1h-3zM20 31h3v1h-3zM24 31h2v1h-2zM0 32h7v1h-7zM8 32h4v1h-4zM14 32h1v1h-1zM16 32h2v1h-2zM21 32h6v1h-6zM29 32h1v1h-1zM32 32h1v1h-1z"},"rehearsal":{"n":37,"d":"M0 0h7v1h-7zM9 0h6v1h-6zM16 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM24 0h1v1h-1zM28 0h1v1h-1zM30 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h2v1h-2zM14 1h1v1h-1zM17 1h3v1h-3zM22 1h1v1h-1zM25 1h4v1h-4zM30 1h1v1h-1zM36 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM13 2h1v1h-1zM15 2h1v1h-1zM18 2h4v1h-4zM24 2h1v1h-1zM26 2h3v1h-3zM30 2h1v1h-1zM32 2h3v1h-3zM36 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h4v1h-4zM30 3h1v1h-1zM32 3h3v1h-3zM36 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h1v1h-1zM15 4h2v1h-2zM18 4h3v1h-3zM22 4h2v1h-2zM28 4h1v1h-1zM30 4h1v1h-1zM32 4h3v1h-3zM36 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM12 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM27 5h2v1h-2zM30 5h1v1h-1zM36 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h7v1h-7zM8 7h1v1h-1zM11 7h2v1h-2zM15 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM26 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h3v1h-3zM15 8h1v1h-1zM18 8h1v1h-1zM20 8h3v1h-3zM24 8h3v1h-3zM30 8h5v1h-5zM0 9h1v1h-1zM2 9h2v1h-2zM7 9h3v1h-3zM12 9h6v1h-6zM21 9h1v1h-1zM25 9h2v1h-2zM28 9h2v1h-2zM34 9h2v1h-2zM1 10h2v1h-2zM5 10h5v1h-5zM11 10h1v1h-1zM13 10h2v1h-2zM18 10h1v1h-1zM20 10h5v1h-5zM27 10h1v1h-1zM30 10h2v1h-2zM34 10h3v1h-3zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h3v1h-3zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM32 11h1v1h-1zM36 11h1v1h-1zM4 12h1v1h-1zM6 12h3v1h-3zM10 12h1v1h-1zM13 12h1v1h-1zM16 12h2v1h-2zM20 12h1v1h-1zM22 12h5v1h-5zM29 12h8v1h-8zM0 13h1v1h-1zM2 13h1v1h-1zM9 13h2v1h-2zM12 13h2v1h-2zM16 13h8v1h-8zM26 13h1v1h-1zM28 13h2v1h-2zM31 13h1v1h-1zM0 14h1v1h-1zM2 14h7v1h-7zM10 14h2v1h-2zM13 14h3v1h-3zM17 14h1v1h-1zM21 14h1v1h-1zM24 14h2v1h-2zM27 14h1v1h-1zM29 14h1v1h-1zM31 14h3v1h-3zM35 14h2v1h-2zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM10 15h2v1h-2zM14 15h5v1h-5zM20 15h3v1h-3zM28 15h2v1h-2zM31 15h2v1h-2zM35 15h1v1h-1zM0 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM13 16h4v1h-4zM19 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM25 16h2v1h-2zM29 16h4v1h-4zM34 16h1v1h-1zM36 16h1v1h-1zM1 17h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM10 17h4v1h-4zM15 17h1v1h-1zM17 17h2v1h-2zM20 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM34 17h2v1h-2zM0 18h4v1h-4zM5 18h3v1h-3zM9 18h1v1h-1zM11 18h2v1h-2zM14 18h4v1h-4zM19 18h1v1h-1zM21 18h1v1h-1zM26 18h6v1h-6zM35 18h2v1h-2zM0 19h1v1h-1zM2 19h2v1h-2zM7 19h5v1h-5zM13 19h3v1h-3zM19 19h4v1h-4zM24 19h1v1h-1zM27 19h2v1h-2zM30 19h1v1h-1zM33 19h1v1h-1zM36 19h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h2v1h-2zM13 20h5v1h-5zM19 20h1v1h-1zM22 20h1v1h-1zM24 20h2v1h-2zM27 20h1v1h-1zM29 20h2v1h-2zM32 20h3v1h-3zM1 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM19 21h2v1h-2zM23 21h1v1h-1zM28 21h1v1h-1zM33 21h1v1h-1zM0 22h1v1h-1zM3 22h2v1h-2zM6 22h2v1h-2zM9 22h2v1h-2zM12 22h1v1h-1zM14 22h3v1h-3zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM29 22h5v1h-5zM35 22h2v1h-2zM0 23h1v1h-1zM4 23h1v1h-1zM7 23h8v1h-8zM19 23h1v1h-1zM26 23h1v1h-1zM28 23h5v1h-5zM0 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM8 24h4v1h-4zM15 24h1v1h-1zM18 24h1v1h-1zM20 24h8v1h-8zM30 24h1v1h-1zM32 24h1v1h-1zM34 24h2v1h-2zM0 25h2v1h-2zM9 25h2v1h-2zM14 25h3v1h-3zM25 25h1v1h-1zM28 25h2v1h-2zM31 25h1v1h-1zM34 25h1v1h-1zM0 26h1v1h-1zM4 26h4v1h-4zM12 26h3v1h-3zM20 26h1v1h-1zM22 26h6v1h-6zM30 26h1v1h-1zM34 26h3v1h-3zM0 27h1v1h-1zM4 27h2v1h-2zM8 27h3v1h-3zM12 27h3v1h-3zM16 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM29 27h4v1h-4zM35 27h1v1h-1zM0 28h1v1h-1zM3 28h1v1h-1zM5 28h2v1h-2zM14 28h1v1h-1zM17 28h1v1h-1zM22 28h11v1h-11zM34 28h2v1h-2zM8 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM16 29h2v1h-2zM19 29h3v1h-3zM23 29h1v1h-1zM27 29h2v1h-2zM32 29h2v1h-2zM0 30h7v1h-7zM10 30h1v1h-1zM12 30h2v1h-2zM15 30h3v1h-3zM21 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h1v1h-1zM36 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM14 31h9v1h-9zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM32 31h2v1h-2zM0 32h1v1h-1zM2 32h3v1h-3zM6 32h1v1h-1zM8 32h2v1h-2zM13 32h4v1h-4zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h9v1h-9zM34 32h3v1h-3zM0 33h1v1h-1zM2 33h3v1h-3zM6 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM14 33h2v1h-2zM18 33h1v1h-1zM20 33h3v1h-3zM24 33h1v1h-1zM27 33h4v1h-4zM32 33h2v1h-2zM35 33h1v1h-1zM0 34h1v1h-1zM2 34h3v1h-3zM6 34h1v1h-1zM8 34h4v1h-4zM13 34h7v1h-7zM21 34h2v1h-2zM24 34h2v1h-2zM33 34h1v1h-1zM36 34h1v1h-1zM0 35h1v1h-1zM6 35h1v1h-1zM10 35h1v1h-1zM13 35h3v1h-3zM19 35h4v1h-4zM28 35h2v1h-2zM32 35h1v1h-1zM36 35h1v1h-1zM0 36h7v1h-7zM8 36h5v1h-5zM14 36h2v1h-2zM17 36h1v1h-1zM19 36h1v1h-1zM23 36h4v1h-4zM29 36h2v1h-2zM32 36h5v1h-5z"}};
+
+  const app = document.getElementById('app');
+  const live = document.getElementById('live');
+
+  function el(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return node;
+  }
+
+  function svg(markup) {
+    const span = document.createElement('span');
+    span.innerHTML = markup;
+    return span.firstChild;
+  }
+  function icon(name) {
+    const paths = {
+      check: '<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      ticket: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 6.5v11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2.4"/>',
+      share: '<rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+    };
+    return svg(`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name]}</svg>`);
+  }
+
+  const memory = {};
+  function box(kind) {
+    const real = () => (kind === 'session' ? window.sessionStorage : window.localStorage);
+    return {
+      get(k) { try { const v = real().getItem(k); return v === null ? (k in memory ? memory[k] : null) : v; } catch (e) { return k in memory ? memory[k] : null; } },
+      set(k, v) { memory[k] = v; try { real().setItem(k, v); } catch (e) { /* private mode: keep it in memory */ } },
+      del(k) { delete memory[k]; try { real().removeItem(k); } catch (e) { /* nothing to remove */ } },
+    };
+  }
+  const store = box('local');
+  const session = box('session');
+
+  function deviceToken() {
+    let t = store.get('sn.device');
+    if (!t || !/^[0-9a-f]{32}$/.test(t)) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      t = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      store.set('sn.device', t);
+    }
+    return t;
+  }
+
+  const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  const countWord = (n) => (n >= 0 && n < WORDS.length ? WORDS[n] : String(n));
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  const say = (text) => { live.textContent = ''; setTimeout(() => { live.textContent = text; }, 30); };
+  const isTest = () => !!(G.event && G.event.is_test);
+
+  // Times show in Charlotte time, whoever's phone this is.
+  function clock(iso) {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).replace(':00', '').toLowerCase().replace(' ', '\u00a0'); }
+    catch (e) { return ''; }
+  }
+  function day(iso) {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
+    catch (e) { return ''; }
+  }
+
+  // ---------------------------------------------------------------------
+  // Talking to the server
+  // ---------------------------------------------------------------------
+  class Retryable extends Error {}
+  class Broken extends Error {}
+
+  async function api(fn, args, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 9000);
+    try {
+      const headers = { 'content-type': 'application/json', apikey: CONFIG.apiKey, authorization: 'Bearer ' + CONFIG.apiKey };
+      let res;
+      try {
+        res = await fetch(CONFIG.apiBase + '/rpc/' + fn, { method: 'POST', cache: 'no-store', signal: ctrl.signal, headers, body: JSON.stringify(args) });
+      } catch (e) { throw new Retryable('network'); }
+      if (res.status >= 500 || res.status === 429 || res.status === 408) throw new Retryable('http ' + res.status);
+      if (!res.ok) throw new Broken('http ' + res.status);
+      try { return await res.json(); } catch (e) { throw new Retryable('cut off'); }
+    } finally { clearTimeout(timer); }
+  }
+
+  // ---------------------------------------------------------------------
+  // The game
+  // ---------------------------------------------------------------------
+  const PENDING_KEY = 'sn.pending.' + CONFIG.eventId;
+  const G = {
+    view: 'loading',  // loading | soon | join | play | ticket | closed | missing | unreachable | broken
+    event: null, player: null, questions: [], answers: {},
+    pending: {}, missed: {},
+    cursor: 0, selected: null,
+    sendingId: null, flushing: false, flushTimer: null, flushDelay: 2000,
+    joinError: '', joinBusy: false, ticketShown: false, sharing: false, copied: '',
+    poll: null,
+  };
+  try { G.pending = JSON.parse(store.get(PENDING_KEY) || '{}') || {}; } catch (e) { G.pending = {}; }
+  const savePending = () => store.set(PENDING_KEY, JSON.stringify(G.pending));
+
+  const resolved = (q) => q.id in G.answers || q.id in G.pending || q.id in G.missed;
+  const nextOpen = (from) => { for (let i = from; i < G.questions.length; i += 1) if (!resolved(G.questions[i])) return i; return -1; };
+  const pendingCount = () => Object.keys(G.pending).length;
+
+  function takeState(body, keepPlace) {
+    G.event = body.event || G.event;
+    if (!body.joined) {
+      G.player = null; G.pending = {}; G.missed = {}; savePending();
+      const st = G.event && G.event.status;
+      G.view = st === 'closed' ? 'closed' : st === 'not_yet' ? 'soon' : 'join';
+      return;
+    }
+    G.player = body.player;
+    G.questions = body.questions || [];
+    G.answers = body.answers || {};
+    const known = new Set(G.questions.map((q) => q.id));
+    for (const qid of Object.keys(G.pending)) if (qid in G.answers || !known.has(qid)) delete G.pending[qid];
+    savePending();
+    if (keepPlace && G.view === 'play' && G.event.status === 'open') return;
+    const open = nextOpen(0);
+    if (open === -1 || G.event.status !== 'open') { G.view = 'ticket'; return; }
+    G.view = 'play'; G.cursor = open; G.selected = null;
+  }
+
+  // Before the game opens, and on the ticket, check in now and then so the screen keeps up.
+  function pollSoon() {
+    clearInterval(G.poll);
+    G.poll = setInterval(() => {
+      if (document.hidden || route() !== 'game') return;
+      if (G.view === 'soon' || G.view === 'ticket' || G.view === 'closed') refresh();
+    }, 30000);
+  }
+
+  async function boot() {
+    G.view = 'loading'; render();
+    try {
+      const body = await api('sn_state', { p_event: CONFIG.eventId, p_device: deviceToken() });
+      if (!body.ok) { G.view = 'missing'; render(); return; }
+      takeState(body, false);
+      render();
+      if (pendingCount()) flush();
+    } catch (e) {
+      G.view = e instanceof Broken ? 'broken' : 'unreachable';
+      render();
+      if (!(e instanceof Broken)) setTimeout(() => { if (G.view === 'unreachable') boot(); }, 6000);
+    }
+  }
+
+  async function refresh() {
+    if (route() !== 'game' || G.view === 'loading') return;
+    try {
+      const body = await api('sn_state', { p_event: CONFIG.eventId, p_device: deviceToken() });
+      if (!body.ok) return;
+      const before = G.view;
+      const typing = G.view === 'join' && document.activeElement && document.activeElement.id === 'name';
+      takeState(body, true);
+      if (typing && G.view === 'join') return;
+      if (G.view !== before || G.view === 'ticket' || G.view === 'soon') render();
+    } catch (e) { /* stay on what we have */ }
+  }
+
+  async function join(name) {
+    if (G.joinBusy) return;
+    G.joinBusy = true; G.joinError = ''; paintJoin();
+    try {
+      const body = await api('sn_join', { p_event: CONFIG.eventId, p_device: deviceToken(), p_name: name, p_source: SOURCE });
+      G.joinBusy = false;
+      if (body.ok) { takeState(body, false); render(); window.scrollTo(0, 0); return; }
+      if (body.error === 'closed' || body.error === 'not_yet') { G.event = body.event || G.event; G.view = body.error === 'closed' ? 'closed' : 'soon'; render(); return; }
+      G.joinError = {
+        bad_name: 'Add your first and last name to start.',
+        full: `The game is full. Find ${CONFIG.collectFrom}.`,
+        no_event: 'This game link is not active.',
+        busy: 'That did not go through. Try again.',
+        bad_device: 'This browser is blocking the game. Try another browser.',
+      }[body.error] || 'That did not go through. Try again.';
+    } catch (e) {
+      G.joinBusy = false;
+      G.joinError = e instanceof Broken ? 'The game is not set up yet.' : 'No signal right now. Try again in a moment.';
+    }
+    paintJoin();
+  }
+
+  function landAnswer(qid, body) {
+    if (body.ok) {
+      G.answers[qid] = { choice: body.choice, is_correct: body.is_correct, correct_index: body.correct_index, explain: body.explain };
+      G.player = body.player;
+      delete G.pending[qid];
+    } else if (body.error === 'no_player') {
+      G.pending = {}; savePending(); boot(); return;
+    } else {
+      delete G.pending[qid];
+      G.missed[qid] = true;
+      if (body.error === 'closed' && G.event) G.event.status = 'closed';
+    }
+    savePending();
+  }
+
+  async function lockIn() {
+    const q = G.questions[G.cursor];
+    if (!q || G.selected === null || G.sendingId || resolved(q)) return;
+    const choice = G.selected;
+    G.pending[q.id] = choice; savePending();
+    G.sendingId = q.id; render();
+    try {
+      const body = await api('sn_answer', { p_event: CONFIG.eventId, p_device: deviceToken(), p_question: q.id, p_choice: choice }, 6500);
+      landAnswer(q.id, body);
+      if (body.ok) say(body.is_correct ? 'Right.' : 'Not this one.');
+    } catch (e) {
+      if (e instanceof Broken) { G.sendingId = null; G.view = 'broken'; render(); return; }
+      scheduleFlush();
+      say('Saved on this phone.');
+    }
+    G.sendingId = null;
+    if (G.event && G.event.status !== 'open') G.view = 'ticket';
+    render();
+    const verdict = app.querySelector('.verdict');
+    if (verdict && verdict.firstChild) verdict.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+  }
+
+  function goNext() {
+    const open = nextOpen(0);
+    if (open === -1) { G.view = 'ticket'; } else { G.cursor = open; G.selected = null; }
+    render();
+    window.scrollTo(0, 0);
+    const focus = app.querySelector('.prompt, .ticket');
+    if (focus) focus.focus({ preventScroll: true });
+  }
+
+  function scheduleFlush() {
+    clearTimeout(G.flushTimer);
+    G.flushTimer = setTimeout(flush, G.flushDelay);
+    G.flushDelay = Math.min(Math.round(G.flushDelay * 1.7), 15000);
+  }
+
+  async function flush() {
+    if (G.flushing || !pendingCount()) return;
+    G.flushing = true;
+    for (const qid of Object.keys(G.pending)) {
+      if (qid === G.sendingId) continue;
+      try {
+        const body = await api('sn_answer', { p_event: CONFIG.eventId, p_device: deviceToken(), p_question: qid, p_choice: G.pending[qid] }, 6500);
+        landAnswer(qid, body);
+      } catch (e) {
+        G.flushing = false;
+        if (!(e instanceof Broken)) scheduleFlush();
+        render();
+        return;
+      }
+    }
+    G.flushing = false;
+    G.flushDelay = 2000;
+    render();
+  }
+
+  // ---------------------------------------------------------------------
+  // Sharing the game: a friend scans the code straight off this phone.
+  // ---------------------------------------------------------------------
+  function shareUrl() {
+    return 'https://staffnight.ballantyne.clubhousectv.com/play' + (CONFIG.eventId === 'rehearsal' ? '?e=rehearsal' : '');
+  }
+  function qrSvg() {
+    const code = CONFIG.eventId === 'rehearsal' ? QR.rehearsal : QR.main;
+    const n = code.n + 4;
+    return svg(`<svg class="qr" viewBox="-2 -2 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="Code to join the game"><rect x="-2" y="-2" width="${n}" height="${n}" fill="#fff"/><path d="${code.d}" fill="#101820"/></svg>`);
+  }
+  function openShare() { G.sharing = true; G.copied = ''; render(); }
+  function closeShare() { G.sharing = false; render(); }
+  async function sendLink() {
+    const data = { title: 'Staff Night trivia', text: 'Play Staff Night trivia and win raffle tickets:', url: shareUrl() };
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    copyLink();
+  }
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(shareUrl()); G.copied = 'Link copied.'; }
+    catch (e) { G.copied = shareUrl(); }
+    const out = app.querySelector('.copied'); if (out) out.textContent = G.copied;
+  }
+  function shareButton() {
+    return el('button', { class: 'quiet share-btn', type: 'button', onclick: openShare }, icon('share'), 'Share the game with a friend');
+  }
+  function shareSheet() {
+    if (!G.sharing) return null;
+    return el('div', { class: 'sheet-back', onclick: (ev) => { if (ev.target === ev.currentTarget) closeShare(); } },
+      el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Share the game' },
+        el('h2', { text: 'Bring a friend in' }),
+        el('p', { text: 'Have them point their camera at this code.' }),
+        qrSvg(),
+        el('div', { class: 'sheet-acts' },
+          el('button', { class: 'primary', type: 'button', onclick: sendLink, text: 'Send the link' }),
+          el('button', { class: 'quiet', type: 'button', onclick: closeShare, text: 'Done' })),
+        el('p', { class: 'copied', role: 'status', text: G.copied })));
+  }
+
+  // ---------------------------------------------------------------------
+  // Game screens
+  // ---------------------------------------------------------------------
+  function strip(decorative) {
+    const total = decorative ? Math.max(1, Math.min(20, (G.event && G.event.question_count) || 10)) : G.questions.length;
+    const stubs = [];
+    let right = 0; let wrong = 0;
+    for (let i = 0; i < total; i += 1) {
+      let cls = 'stub';
+      if (decorative) {
+        if (i === 0) cls += ' is-right';
+      } else {
+        const q = G.questions[i];
+        const a = G.answers[q.id];
+        if (a && a.is_correct) { cls += ' is-right'; right += 1; }
+        else if (a || q.id in G.missed) { cls += ' is-wrong'; wrong += 1; }
+        else if (q.id in G.pending) cls += ' is-wait';
+        else if (G.view === 'play' && i === G.cursor) cls += ' is-now';
+      }
+      stubs.push(el('span', { class: cls }));
+    }
+    return el('div', decorative
+      ? { class: 'strip', 'aria-hidden': 'true' }
+      : { class: 'strip', role: 'img', 'aria-label': `${right} right, ${wrong} not, ${total - right - wrong} to go` }, stubs);
+  }
+
+  function bar(side) {
+    return el('header', { class: 'bar' },
+      el('span', { class: 'bar-title' }, G.event ? G.event.title : 'Staff Night', isTest() && el('span', { class: 'tag', text: 'Rehearsal' })),
+      side && el('span', { class: 'bar-side', text: side }));
+  }
+
+  function tonight() {
+    const items = (G.event && Array.isArray(G.event.agenda)) ? G.event.agenda : [];
+    if (!items.length) return null;
+    return el('section', { class: 'tonight' },
+      el('h2', { text: 'Tonight' }),
+      el('ol', null, items.map((it) => el('li', null, el('time', { text: it.time }), el('span', { text: it.label })))));
+  }
+
+  function rulesLine() {
+    const e = G.event;
+    const n = e.question_count;
+    const per = e.tickets_per_correct;
+    const base = e.base_tickets;
+    const head = `${countWord(n)} ${plural(n, 'question', 'questions')}.`;
+    if (per === 1 && base === 1) return `${head} Every right answer is an extra raffle ticket, and you get one just for playing.`;
+    const each = per > 0 ? ` Every right answer is ${per === 1 ? 'an extra raffle ticket' : per + ' extra raffle tickets'}` : '';
+    const start = base > 0 ? `${each ? ', and you get ' : ' You get '}${base === 1 ? 'one' : base} just for playing` : '';
+    return `${head}${each}${start}${each || start ? '.' : ''}`;
+  }
+
+  function closesLine() {
+    const e = G.event;
+    return e && e.closes_at ? `Play any time before ${clock(e.closes_at)}.` : null;
+  }
+
+  function paintJoin() {
+    const btn = app.querySelector('.joinform .primary');
+    const err = app.querySelector('.joinform .err');
+    if (!btn || !err) { render(); return; }
+    btn.disabled = G.joinBusy;
+    btn.textContent = G.joinBusy ? 'Starting…' : 'Start playing';
+    err.textContent = G.joinError;
+  }
+
+  function hero(lede, when) {
+    return el('header', { class: 'hero' },
+      G.event.subtitle && el('p', { class: 'hero-where', text: G.event.subtitle }),
+      el('h1', { class: 'hero-title' }, G.event.title),
+      strip(true),
+      el('p', { class: 'hero-lede', text: lede }),
+      when && el('p', { class: 'hero-when', text: when }));
+  }
+
+  function viewSoon() {
+    const e = G.event;
+    const when = e.opens_at ? `Trivia opens ${day(e.opens_at)} at ${clock(e.opens_at)}, when the doors open.` : 'Trivia opens at the party.';
+    return el('main', { class: 'shell' },
+      hero(`Play trivia, win raffle tickets. ${rulesLine()}`, when),
+      el('p', { class: 'hint', text: 'Keep this page. It opens by itself when the game starts.' }),
+      tonight());
+  }
+
+  function viewJoin() {
+    const input = el('input', {
+      class: 'field', id: 'name', name: 'name', type: 'text', autocomplete: 'name', autocapitalize: 'words',
+      autocorrect: 'off', spellcheck: 'false', maxlength: '40', enterkeyhint: 'go', placeholder: 'First and last name',
+    });
+    const form = el('form', { class: 'joinform', novalidate: true, onsubmit: (ev) => {
+      ev.preventDefault();
+      const name = input.value.replace(/\s+/g, ' ').trim();
+      if (name.length < 2) { G.joinError = 'Add your first and last name to start.'; paintJoin(); input.focus(); return; }
+      join(name);
+    } },
+      el('label', { for: 'name', text: 'Your name' }),
+      input,
+      el('p', { class: 'hint', text: `${CONFIG.collectFrom} will look for this name when you collect your tickets.` }),
+      el('p', { class: 'err', role: 'alert', text: G.joinError }),
+      el('button', { class: 'primary', type: 'submit', disabled: G.joinBusy, text: G.joinBusy ? 'Starting…' : 'Start playing' }));
+    return el('main', { class: 'shell' },
+      hero(`Play trivia, win raffle tickets. ${rulesLine()}`, closesLine()),
+      form,
+      shareButton(),
+      tonight());
+  }
+
+  function viewPlay() {
+    const q = G.questions[G.cursor];
+    const a = G.answers[q.id];
+    const waiting = !a && q.id in G.pending;
+    const lost = q.id in G.missed;
+    const sending = G.sendingId === q.id;
+    const locked = !!a || waiting || lost;
+    const chosen = a ? a.choice : waiting ? G.pending[q.id] : G.selected;
+
+    const opts = q.options.map((text, i) => {
+      let cls = 'opt';
+      let note = null;
+      let keyKid = String.fromCharCode(65 + i);
+      if (a) {
+        if (i === a.correct_index) { cls += ' is-right'; keyKid = icon('check'); }
+        else if (i === a.choice) cls += ' is-wrong';
+        else cls += ' is-dim';
+        if (i === a.choice) note = el('span', { class: 'opt-note', text: 'Your answer' });
+      } else if (locked && i !== chosen) {
+        cls += ' is-dim';
+      }
+      return el('button', {
+        class: cls, type: 'button', role: 'radio', disabled: locked,
+        'aria-checked': (!a && i === chosen) ? 'true' : 'false',
+        onclick: () => { if (!locked) { G.selected = i; render(); } },
+      }, el('span', { class: 'opt-key' }, keyKid), el('span', { class: 'opt-body' }, el('span', { class: 'opt-text', text }), note));
+    });
+
+    let verdict = null;
+    if (a) {
+      const per = G.event.tickets_per_correct;
+      const line = a.is_correct
+        ? (per === 1 ? 'Right. That\u2019s a ticket.' : per > 1 ? `Right. That\u2019s ${per} tickets.` : 'Right.')
+        : `Not this one. The answer is ${q.options[a.correct_index]}.`;
+      verdict = [el('p', { class: 'verdict-line' + (a.is_correct ? ' is-right' : ''), text: line }),
+        a.explain && el('p', { class: 'verdict-more', text: a.explain })];
+    } else if (waiting && !sending) {
+      verdict = [el('p', { class: 'verdict-line', text: 'Saved on this phone.' }),
+        el('p', { class: 'verdict-more', text: 'It will send as soon as you have signal. Keep going.' })];
+    } else if (lost) {
+      verdict = [el('p', { class: 'verdict-line', text: 'The game closed before this answer was sent.' })];
+    }
+
+    const last = nextOpen(0) === -1;
+    let label = 'Lock in answer';
+    let action = lockIn;
+    let off = G.selected === null;
+    if (sending) { label = 'Locking in…'; off = true; }
+    else if (locked) { label = last ? 'See my tickets' : 'Next question'; action = goNext; off = false; }
+
+    const tickets = G.player.tickets;
+    return el('main', { class: 'shell has-dock' },
+      bar(`Question ${G.cursor + 1} of ${G.questions.length}`),
+      strip(false),
+      el('h1', { class: 'prompt', tabindex: '-1', text: q.prompt }),
+      el('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Answers' }, opts),
+      el('div', { class: 'verdict' }, verdict),
+      el('footer', { class: 'dock' },
+        el('div', { class: 'tally', role: 'status', 'aria-label': `${tickets} ${plural(tickets, 'ticket', 'tickets')} so far` },
+          el('b', { text: String(tickets) }),
+          el('span', null, el('i', { text: plural(tickets, 'ticket', 'tickets') }), el('i', { text: 'so far' }))),
+        el('button', { class: 'primary', type: 'button', disabled: off, onclick: action, text: label })));
+  }
+
+  function viewTicket() {
+    const p = G.player;
+    const waiting = pendingCount();
+    const missed = Object.keys(G.missed).length;
+    const fresh = !G.ticketShown;
+    G.ticketShown = true;
+
+    const count = el('div', { class: 'ticket-count', text: String(p.tickets) });
+    if (fresh && !REDUCED && p.tickets > 1) {
+      let shown = 0;
+      count.textContent = '0';
+      const step = () => { shown += 1; count.textContent = String(shown); if (shown < p.tickets) setTimeout(step, Math.max(40, 520 / p.tickets)); };
+      setTimeout(step, 420);
+    }
+
+    const ticket = el('div', { class: 'ticket' + (fresh ? ' is-new' : ''), tabindex: '-1', role: 'group', 'aria-label': `${p.tickets} extra raffle ${plural(p.tickets, 'ticket', 'tickets')} for ${p.name}. Code ${p.claim_code.split('').join(' ')}.` },
+      el('div', { class: 'ticket-head', text: G.event.title }),
+      el('div', { class: 'ticket-main' },
+        count,
+        el('div', { class: 'ticket-unit', text: `extra raffle ${plural(p.tickets, 'ticket', 'tickets')}` }),
+        el('div', { class: 'ticket-name', text: p.name })),
+      el('div', { class: 'ticket-cut' }),
+      el('div', { class: 'ticket-stub' },
+        el('div', { class: 'ticket-ask', text: 'Raffle code' }),
+        el('div', { class: 'ticket-code', text: p.claim_code })));
+
+    let status;
+    if (p.claimed && p.tickets > p.claimed_tickets) {
+      const more = p.tickets - p.claimed_tickets;
+      status = el('p', { class: 'status' }, icon('ticket'), el('span', { text: `${p.claimed_tickets} handed out. Show this screen to ${CONFIG.collectFrom} to collect ${more} more.` }));
+    } else if (p.claimed) {
+      status = el('p', { class: 'status' }, icon('check'), el('span', { text: 'Your tickets are handed out. Good luck in the raffle.' }));
+    } else {
+      const by = G.event.closes_at ? ` before ${clock(G.event.closes_at)}` : '';
+      status = el('p', { class: 'status' }, icon('ticket'), el('span', { text: `Show this screen to ${CONFIG.collectFrom}${by} to collect your tickets.` }));
+    }
+
+    const review = G.questions.length ? el('details', { class: 'answers' },
+      el('summary', { text: 'See the answers' }),
+      el('ol', null, G.questions.map((q) => {
+        const a = G.answers[q.id];
+        const line = a
+          ? (a.is_correct ? [el('b', { text: 'Right: ' }), q.options[a.correct_index]]
+            : [`You said ${q.options[a.choice]}. It was `, el('b', { text: q.options[a.correct_index] }), '.'])
+          : (q.id in G.pending ? ['Still sending.'] : ['Not answered.']);
+        return el('li', null, el('p', { class: 'q', text: q.prompt }), el('p', { class: 'a' }, line));
+      }))) : null;
+
+    return el('main', { class: 'shell' },
+      bar(G.event.status === 'closed' ? 'The game has closed' : null),
+      el('div', { class: 'ticket-wrap' }, ticket),
+      waiting ? el('div', { class: 'notice' },
+        `${countWord(waiting)} ${plural(waiting, 'answer is', 'answers are')} saved on this phone and still sending. Keep this page open.`,
+        el('div', null, el('button', { class: 'quiet', type: 'button', onclick: () => { G.flushDelay = 2000; flush(); }, text: 'Send now' }))) : null,
+      missed ? el('p', { class: 'hint', text: `${countWord(missed)} ${plural(missed, 'answer', 'answers')} did not count because the game had closed.` }) : null,
+      status,
+      G.event.status === 'open' ? shareButton() : null,
+      tonight(),
+      review);
+  }
+
+  function viewMessage(title, text, button) {
+    return el('main', { class: 'shell' }, G.event ? bar(null) : null,
+      el('div', { class: 'message' }, el('h1', { text: title }), el('p', { text }),
+        button && el('button', { class: 'primary', type: 'button', onclick: button[1], text: button[0] })),
+      G.view === 'closed' ? tonight() : null);
+  }
+
+  // ---------------------------------------------------------------------
+  // The raffle desk (#desk), for the people handing out tickets
+  // ---------------------------------------------------------------------
+  const D = {
+    pass: session.get('sn.desk.pass.' + CONFIG.eventId) || '',
+    data: null, error: '', busy: false, query: '', only: 'all',
+    asking: null, updated: null, timer: null, working: {},
+  };
+
+  async function deskLoad(quiet) {
+    if (!D.pass) { render(); return; }
+    if (!quiet) { D.busy = true; render(); }
+    try {
+      const body = await api('sn_staff_overview', { p_event: CONFIG.eventId, p_pass: D.pass });
+      D.busy = false;
+      if (body.ok) { D.data = body; D.error = ''; D.updated = new Date(); }
+      else if (body.error === 'bad_pass') { D.pass = ''; session.del('sn.desk.pass.' + CONFIG.eventId); D.data = null; D.error = 'That passcode did not work.'; }
+      else { D.error = 'This game link is not active.'; }
+    } catch (e) {
+      D.busy = false;
+      D.error = e instanceof Broken ? 'The game is not set up yet.' : 'No signal. The list below may be out of date.';
+    }
+    if (route() === 'desk') render();
+  }
+
+  async function deskClaim(row, claimed) {
+    if (D.working[row.id]) return;
+    D.working[row.id] = true; render();
+    try {
+      const body = await api('sn_staff_claim', { p_event: CONFIG.eventId, p_pass: D.pass, p_player: row.id, p_claimed: claimed });
+      if (body.ok) { Object.assign(row, body.player); D.error = ''; }
+      else D.error = 'That did not save. Refresh and try again.';
+    } catch (e) { D.error = 'No signal. That did not save.'; }
+    delete D.working[row.id];
+    await deskLoad(true);
+  }
+
+  async function deskStatus(status) {
+    D.asking = null;
+    try {
+      const body = await api('sn_staff_set_status', { p_event: CONFIG.eventId, p_pass: D.pass, p_status: status });
+      if (!body.ok) D.error = 'That did not save. Refresh and try again.';
+    } catch (e) { D.error = 'No signal. That did not save.'; }
+    await deskLoad(true);
+  }
+
+  async function deskReset() {
+    D.asking = null;
+    try { await api('sn_staff_reset', { p_event: CONFIG.eventId, p_pass: D.pass }); } catch (e) { D.error = 'No signal. That did not save.'; }
+    await deskLoad(true);
+  }
+
+  function rowsFor() {
+    const q = D.query.trim().toLowerCase();
+    return D.data.players.filter((p) => {
+      if (D.only === 'waiting' && !(p.tickets > (p.claimed ? p.claimed_tickets : 0))) return false;
+      return !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
+    });
+  }
+
+  function viewDesk() {
+    if (!D.pass || !D.data) {
+      const input = el('input', { class: 'field', id: 'pass', type: 'password', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', placeholder: 'Passcode' });
+      return el('main', { class: 'shell desk' },
+        el('h1', { class: 'desk-title' }, 'Raffle desk', CONFIG.eventId === 'rehearsal' && el('span', { class: 'tag', text: 'Rehearsal' })),
+        el('p', { class: 'desk-sub', text: 'For the people handing out raffle tickets. Check a player\u2019s name or code here before handing out tickets.' }),
+        el('form', { class: 'joinform desk-login', novalidate: true, onsubmit: (ev) => {
+          ev.preventDefault();
+          const v = input.value.trim();
+          if (v.replace(/[^a-z0-9]/gi, '').length < 8) { D.error = 'That passcode did not work.'; render(); return; }
+          D.pass = v; session.set('sn.desk.pass.' + CONFIG.eventId, v); deskLoad(false);
+        } },
+          el('label', { for: 'pass', text: 'Desk passcode' }),
+          input,
+          el('p', { class: 'err', role: 'alert', text: D.error }),
+          el('button', { class: 'primary', type: 'submit', disabled: D.busy, text: D.busy ? 'Opening…' : 'Open the desk' })));
+    }
+
+    const ev = D.data.event;
+    const t = D.data.totals;
+    const open = ev.status === 'open';
+    const total = (n, label) => el('div', { class: 'total' }, el('b', { text: String(n) }), el('span', { text: label }));
+    const search = el('input', { class: 'field', id: 'find', type: 'search', placeholder: 'Search a name or code', 'aria-label': 'Search a name or code', value: D.query, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      oninput: (e2) => { D.query = e2.target.value; paintRows(); } });
+    const state = ev.status === 'open' ? 'The game is open' : ev.status === 'not_yet' ? `Opens ${clock(ev.opens_at)}` : 'The game is closed';
+
+    return el('main', { class: 'shell desk' },
+      el('header', { class: 'bar' },
+        el('span', { class: 'bar-title' }, ev.title, ev.is_test && el('span', { class: 'tag', text: 'Rehearsal' })),
+        el('span', { class: 'bar-side', text: state })),
+      el('h1', { class: 'desk-title', text: 'Raffle desk' }),
+      el('div', { class: 'totals' },
+        total(t.players, 'Players'), total(t.finished, 'Finished'),
+        total(t.tickets_earned, 'Tickets earned'), total(t.tickets_handed_out, 'Handed out')),
+      D.error && el('p', { class: 'err', role: 'alert', text: D.error }),
+      el('div', { class: 'tools' },
+        search,
+        el('div', { class: 'seg', role: 'group', 'aria-label': 'Show' },
+          el('button', { type: 'button', 'aria-pressed': String(D.only === 'all'), onclick: () => { D.only = 'all'; render(); }, text: 'Everyone' }),
+          el('button', { type: 'button', 'aria-pressed': String(D.only === 'waiting'), onclick: () => { D.only = 'waiting'; render(); }, text: 'Still to collect' }))),
+      el('div', { class: 'tools' },
+        el('button', { class: 'quiet', type: 'button', onclick: () => deskLoad(false), text: D.busy ? 'Refreshing…' : 'Refresh' }),
+        el('button', { class: 'quiet', type: 'button', onclick: () => { if (open) { D.asking = 'close'; render(); } else deskStatus('open'); }, text: open ? 'Close the game' : 'Open the game now' })),
+      D.asking === 'close' && el('div', { class: 'confirm' },
+        el('p', { text: 'Close the game now? After this, no one can join or answer. Tickets already earned stay.' }),
+        el('div', null,
+          el('button', { class: 'primary', type: 'button', onclick: () => deskStatus('closed'), text: 'Close the game' }),
+          el('button', { class: 'quiet', type: 'button', onclick: () => { D.asking = null; render(); }, text: 'Keep it open' }))),
+      D.asking === 'reset' && el('div', { class: 'confirm' },
+        el('p', { text: 'Clear every player and answer? This is for rehearsals only and cannot be undone.' }),
+        el('div', null,
+          el('button', { class: 'primary', type: 'button', onclick: deskReset, text: 'Clear all players' }),
+          el('button', { class: 'quiet', type: 'button', onclick: () => { D.asking = null; render(); }, text: 'Keep them' }))),
+      el('div', { class: 'rows', id: 'rows' }, deskRows(rowsFor(), ev)),
+      el('div', { class: 'desk-foot' },
+        el('span', { text: D.updated ? `Updated ${D.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}` : '' }),
+        ev.is_test && el('button', { class: 'linkish', type: 'button', onclick: () => { D.asking = 'reset'; render(); }, text: 'Clear all players (rehearsal)' }),
+        el('button', { class: 'linkish', type: 'button', onclick: () => { D.pass = ''; D.data = null; session.del('sn.desk.pass.' + CONFIG.eventId); render(); }, text: 'Lock the desk' })));
+  }
+
+  function deskRows(rows, ev) {
+    if (!rows.length) return el('p', { class: 'empty', text: D.data.players.length ? 'No one matches that.' : 'No one has joined yet.' });
+    const seen = {};
+    for (const p of D.data.players) { const k = p.name.trim().toLowerCase(); seen[k] = (seen[k] || 0) + 1; }
+    return rows.map((p) => {
+      const twice = seen[p.name.trim().toLowerCase()] > 1;
+      const given = p.claimed ? p.claimed_tickets : 0;
+      const owed = p.tickets - given;
+      const busy = !!D.working[p.id];
+      let act;
+      if (owed > 0) {
+        act = [el('button', { class: 'primary', type: 'button', disabled: busy, onclick: () => deskClaim(p, true), text: given > 0 ? `Hand out ${owed} more` : `Hand out ${owed}` }),
+          given > 0 && el('button', { class: 'linkish', type: 'button', disabled: busy, onclick: () => deskClaim(p, false), text: 'Undo' })];
+      } else {
+        act = [el('span', { class: 'row-done' }, icon('check'), `Handed out ${given}`),
+          el('button', { class: 'linkish', type: 'button', disabled: busy, onclick: () => deskClaim(p, false), text: 'Undo' })];
+      }
+      return el('div', { class: 'row' },
+        el('div', { class: 'row-who' },
+          el('div', { class: 'row-name', text: p.name }),
+          el('div', { class: 'row-meta' }, el('code', { text: p.code }), '  ', p.finished ? 'Finished' : `${p.answered} of ${ev.question_count} answered`),
+          twice && el('div', { class: 'row-flag', text: 'This name is on more than one phone' })),
+        el('div', { class: 'row-count', 'aria-label': `${p.tickets} tickets`, text: String(p.tickets) }),
+        el('div', { class: 'row-act' }, act));
+    });
+  }
+
+  function paintRows() {
+    const holder = document.getElementById('rows');
+    if (!holder || !D.data) return;
+    holder.replaceChildren(...[deskRows(rowsFor(), D.data.event)].flat());
+  }
+
+  // ---------------------------------------------------------------------
+  // Drawing and wiring
+  // ---------------------------------------------------------------------
+  const route = () => (location.hash === '#desk' ? 'desk' : 'game');
+
+  function render() {
+    let screen;
+    if (route() === 'desk') {
+      screen = viewDesk();
+      document.title = 'Raffle desk';
+    } else {
+      document.title = (G.event && G.event.title) || 'Staff Night';
+      switch (G.view) {
+        case 'soon': screen = viewSoon(); break;
+        case 'join': screen = viewJoin(); break;
+        case 'play': screen = viewPlay(); break;
+        case 'ticket': screen = viewTicket(); break;
+        case 'closed': screen = viewMessage('The game has closed', `Thanks for playing. If you played earlier on this phone, your tickets are still here. Show this screen to ${CONFIG.collectFrom}.`); break;
+        case 'missing': screen = viewMessage('This link is not active', 'Scan the code on the screens in the suite to find tonight\u2019s game.'); break;
+        case 'broken': screen = viewMessage('The game is not set up yet', 'Tell a host this page could not reach the game.'); break;
+        case 'unreachable': screen = viewMessage('No signal', 'This page cannot reach the game right now. It will keep trying.', ['Try again', boot]); break;
+        default: screen = el('main', { class: 'shell' }, el('p', { class: 'loading', text: 'Staff Night' }));
+      }
+    }
+    const typing = document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
+    const keep = typing ? { id: typing.id, type: typing.type, value: typing.value, at: typing.selectionStart } : null;
+    app.replaceChildren(screen);
+    const sheet = route() === 'game' ? shareSheet() : null;
+    if (sheet) app.append(sheet);
+    if (keep && !sheet) {
+      const again = keep.id ? document.getElementById(keep.id) : app.querySelector(`input[type="${keep.type}"]`);
+      if (again) { again.value = keep.value; again.focus({ preventScroll: true }); try { again.setSelectionRange(keep.at, keep.at); } catch (e) { /* search fields may refuse */ } }
+    }
+  }
+
+  function deskTimer() {
+    clearInterval(D.timer);
+    if (route() === 'desk') D.timer = setInterval(() => { if (!document.hidden && D.pass && D.data) deskLoad(true); }, 20000);
+  }
+
+  window.addEventListener('hashchange', () => {
+    deskTimer();
+    if (route() === 'desk') { render(); if (D.pass) deskLoad(false); }
+    else if (!G.event) boot();
+    else { render(); refresh(); }
+  });
+  window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && G.sharing) closeShare(); });
+  window.addEventListener('online', () => { G.flushDelay = 2000; flush(); });
+  window.addEventListener('pageshow', (ev) => { if (ev.persisted) { flush(); refresh(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (route() === 'desk') { if (D.pass && D.data) deskLoad(true); }
+    else { flush(); refresh(); }
+  });
+
+  deskTimer();
+  pollSoon();
+  if (route() === 'desk') { render(); if (D.pass) deskLoad(false); } else { boot(); }
+})();
+</script>
 </body>
 </html>
