@@ -358,6 +358,8 @@
   // The real show, from the database. Photos come down once and stay in memory.
   // ---------------------------------------------------------------------
   const SHOWDATA = { live: false, at: 0, honorees: [], guess: [], spotlight: [], team: [], teamDepts: [], kudos: [] };
+  // Thank-yous and photos approved during the party jump the queue once, then join the rotation.
+  const FRESH = { seen: null, queue: [] };
   const PHOTO = new Map();                         // storage path -> object URL
   const showHeaders = () => ({ apikey: CONFIG.showKey, authorization: 'Bearer ' + CONFIG.showKey });
 
@@ -414,12 +416,19 @@
     const byDept = new Map();
     for (const e of entries.filter((x) => x.kind === 'team' && has(x))) {
       if (!byDept.has(e.dept)) byDept.set(e.dept, []);
-      byDept.get(e.dept).push({ dept: e.dept, line: (e.body || '').trim(), photo: img(e) });
+      // A photo sent tonight is labeled with who sent it, in place of a department.
+      byDept.get(e.dept).push({ id: e.id, live: !!e.live, dept: e.dept, label: e.live ? `From ${e.name}` : e.dept, line: (e.body || '').trim(), photo: img(e) });
     }
     SHOWDATA.teamDepts = [...byDept.values()];
     SHOWDATA.team = interleave([...byDept.values()].flat(), (t) => t.dept);
     SHOWDATA.kudos = entries.filter((e) => e.kind === 'kudos' && (e.body || e.to_name))
-      .map((e) => ({ text: (e.body || '').trim(), to: (e.to_name || '').trim(), toDept: (e.to_dept || '').trim(), from: (e.name || '').trim(), fromDept: (e.dept || '').trim(), nameOnly: !!e.name_only }));
+      .map((e) => ({ id: e.id, live: !!e.live, text: (e.body || '').trim(), to: (e.to_name || '').trim(), toDept: (e.to_dept || '').trim(), from: (e.name || '').trim(), fromDept: e.live ? '' : (e.dept || '').trim(), nameOnly: !!e.name_only }));
+    // Anything sent tonight that this screen has not shown yet goes to the front of the line.
+    const liveNow = [...SHOWDATA.kudos.filter((k) => k.live).map((k) => ['kudos', k]), ...SHOWDATA.team.filter((t) => t.live).map((t) => ['team', t])];
+    if (FRESH.seen === null) FRESH.seen = new Set(liveNow.map(([, x]) => x.id));
+    for (const [kind, x] of liveNow) if (!FRESH.seen.has(x.id)) { FRESH.seen.add(x.id); FRESH.queue.push([kind, x]); }
+    const still = new Set(liveNow.map(([, x]) => x.id));
+    FRESH.queue = FRESH.queue.filter(([, x]) => still.has(x.id));   // removed by the host before it came up
     SHOWDATA.live = true;
     SHOWDATA.at = Date.now();
   }
@@ -450,6 +459,7 @@
   const LOCALHOST = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (LOCALHOST && params.get('api')) CONFIG.apiBase = params.get('api');
   if (/^[a-z0-9-]{1,60}$/.test(params.get('e') || '')) CONFIG.eventId = params.get('e');
+  if (params.get('show') === 'demo') CONFIG.showEvent = 'demo';   // rehearsal of thank-yous and photos sent during the party
 
   const DEMO = !CONFIG.apiBase;
   const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -771,17 +781,18 @@
 
     team(i) {
       const mainW = 1400;
+      const fresh = typeof i === 'object' && i;
       const depts = SHOWDATA.teamDepts;
-      const pile = depts[i % depts.length];
-      const t = pile[Math.floor(i / depts.length) % pile.length];
+      const pile = fresh ? null : depts[i % depts.length];
+      const t = fresh || pile[Math.floor(i / depts.length) % pile.length];
       return [
         shape(mainW),
         el('div', { class: 'main', style: `width:${mainW}px` },
-          topBar('Our teams'),
+          topBar(fresh ? 'Just in' : 'Our teams'),
           el('div', { class: 'scene' }, el('div', { class: 'tm' },
             photoBox(t.photo, null),
             el('div', { class: 'tm-cap' },
-              el('p', { class: 'tm-dept', text: t.dept }),
+              el('p', { class: 'tm-dept', text: t.label || t.dept }),
               t.line && el('p', { class: 'tm-line', 'data-fit': '30', text: t.line }))))),
         stubColumn(40 + mainW),
       ];
@@ -790,11 +801,12 @@
     kudos(i) {
       const mainW = 1400;
       const list = SHOWDATA.live ? SHOWDATA.kudos : CONTENT.kudos;
-      const k = list[i % list.length];
+      const fresh = typeof i === 'object' && i;
+      const k = fresh || list[i % list.length];
       return [
         shape(mainW),
         el('div', { class: 'main', style: `width:${mainW}px` },
-          topBar('Kudos from the team'),
+          topBar(fresh ? 'Just in' : 'Kudos from the team'),
           el('div', { class: 'scene' }, el('div', { class: 'kd' },
             el('div', { class: 'kd-back', 'aria-hidden': 'true' }),
             el('div', { class: 'kd-note' },
@@ -892,6 +904,8 @@
 
   const COUNT = {};
   function nextScene() {
+    if (FRESH.queue.length && !S.lastFresh && ORDER()[S.step % ORDER().length] !== 'reveal') { S.lastFresh = true; return FRESH.queue.shift(); }
+    S.lastFresh = false;
     const order = ORDER();
     const kind = order[S.step % order.length];
     S.step += 1;
@@ -993,7 +1007,8 @@
     if (ok && !S.theater) render();
     document.documentElement.dataset.ready = '1';
   });
-  setInterval(() => { loadShow().then((ok) => { if (ok && !S.theater) render(); }); }, 5 * 60 * 1000);
+  // Once a minute, so an approved thank-you or photo is up within a minute or two.
+  setInterval(() => { loadShow().then((ok) => { if (ok && !S.theater) render(); }); }, 60 * 1000);
 })();
 </script>
 </body>
