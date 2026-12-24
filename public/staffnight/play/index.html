@@ -215,6 +215,8 @@
   .mine .st { flex: none; font-weight: 500; color: var(--cream-dim); }
   .mine .st.is-on { color: var(--gold-text); }
   .post-link { margin-top: 18px; }
+  .post.is-bare { margin-top: 18px; padding-top: 0; border-top: 0; }
+  .notice.is-soon { margin-top: 16px; border-color: var(--gold); color: var(--cream); }
   .compose .joinform { margin-top: 22px; }
   .compose h1 { margin-top: 26px; font: 700 46px/.95 var(--display); }
   .compose .lede { margin-top: 10px; color: var(--cream-dim); font: 400 16px/1.45 var(--body); max-width: 24em; }
@@ -394,10 +396,12 @@
     if (!body.joined) {
       G.player = null; G.pending = {}; G.missed = {}; savePending();
       const st = G.event && G.event.status;
-      G.view = st === 'closed' ? 'closed' : st === 'not_yet' ? 'soon' : 'join';
+      G.view = st === 'closed' ? (G.event.posts === 'open' ? 'postjoin' : 'closed') : st === 'not_yet' ? 'soon' : 'join';
       return;
     }
     G.player = body.player;
+    if (G.event && G.event.posts) L.posts = G.event.posts;
+    if (G.player.posts_only) { G.view = 'posts'; return; }
     G.questions = body.questions || [];
     G.answers = body.answers || {};
     const known = new Set(G.questions.map((q) => q.id));
@@ -414,7 +418,7 @@
     clearInterval(G.poll);
     G.poll = setInterval(() => {
       if (document.hidden || route() !== 'game') return;
-      if (G.view === 'soon' || G.view === 'ticket' || G.view === 'closed') refresh();
+      if (['soon', 'ticket', 'closed', 'postjoin', 'posts'].includes(G.view)) refresh();
     }, 30000);
   }
 
@@ -440,12 +444,12 @@
       const body = await api('sn_state', { p_event: CONFIG.eventId, p_device: deviceToken() });
       if (!body.ok) return;
       const before = G.view;
-      const typing = G.view === 'join' && document.activeElement && document.activeElement.id === 'name';
+      const typing = (G.view === 'join' || G.view === 'postjoin') && document.activeElement && document.activeElement.id === 'name';
       takeState(body, true);
       liveInfo();
-      if (typing && G.view === 'join') return;
+      if (typing && (G.view === 'join' || G.view === 'postjoin')) return;
       if (L.compose) return;
-      if (G.view !== before || G.view === 'ticket' || G.view === 'soon') render();
+      if (G.view !== before || ['ticket', 'soon', 'posts'].includes(G.view)) render();
     } catch (e) { /* stay on what we have */ }
   }
 
@@ -457,6 +461,7 @@
       G.joinBusy = false;
       if (body.ok) { takeState(body, false); render(); window.scrollTo(0, 0); liveInfo(); return; }
       if (body.error === 'closed' || body.error === 'not_yet') { G.event = body.event || G.event; G.view = body.error === 'closed' ? 'closed' : 'soon'; render(); return; }
+      if (body.error === 'full' && G.view === 'postjoin') body.error = 'busy';
       G.joinError = {
         bad_name: 'Add your first and last name to start.',
         full: `The game is full. Find ${CONFIG.collectFrom}.`,
@@ -683,7 +688,7 @@
   }
 
   const MINE_STATUS = { sending: 'Sending', waiting: 'Waiting for approval', shown: 'On the screens', not_shown: 'Not used' };
-  function postSection() {
+  function postSection(bare) {
     if (!G.player || L.posts === 'off') return null;
     const list = L.mine.length ? el('ul', { class: 'mine', 'aria-label': 'What you sent' }, L.mine.map((m) =>
       el('li', null,
@@ -691,9 +696,9 @@
         el('span', { class: 'st' + (m.status === 'shown' ? ' is-on' : ''), text: MINE_STATUS[m.status] || '' })))) : null;
     if (L.posts === 'not_yet') return null;
     if (L.posts === 'closed') return list ? el('section', { class: 'post' }, el('h2', { text: 'What you sent' }), list) : null;
-    return el('section', { class: 'post' },
-      el('h2', { text: 'Thank someone tonight' }),
-      el('p', { text: 'Send a thank-you or a photo to the suite screens. Each one is approved before it goes up.' }),
+    return el('section', { class: 'post' + (bare ? ' is-bare' : '') },
+      !bare && el('h2', { text: 'Thank someone tonight' }),
+      !bare && el('p', { text: 'Send a thank-you or a photo to the suite screens. Each one is approved before it goes up.' }),
       el('div', { class: 'post-acts' },
         el('button', { class: 'quiet', type: 'button', onclick: () => openCompose('kudos') }, icon('heart'), 'Thank-you'),
         el('button', { class: 'quiet', type: 'button', onclick: () => openCompose('photo') }, icon('camera'), 'Photo')),
@@ -716,7 +721,7 @@
         el('div', { class: 'sent', role: 'status' }, icon('check'),
           el('h1', { text: 'Sent' }),
           el('p', { text: `${what} Once it is approved it goes on the suite screens, usually within a few minutes.` }),
-          el('button', { class: 'primary', type: 'button', onclick: closeCompose, text: 'Back to my tickets' }),
+          el('button', { class: 'primary', type: 'button', onclick: closeCompose, text: G.player && G.player.posts_only ? 'Done' : 'Back to my tickets' }),
           el('button', { class: 'quiet', type: 'button', onclick: () => openCompose(L.sent.kind), text: L.sent.kind === 'kudos' ? 'Thank someone else' : 'Send another photo' })));
     }
     const d = L.draft;
@@ -843,6 +848,21 @@
     return `${head}${each}${start}${each || start ? '.' : ''}`;
   }
 
+  // The raffle time comes from the schedule ("8:30" -> "8:30 pm"), so it always matches the screens.
+  function raffleClock() {
+    const item = ((G.event && G.event.agenda) || []).find((a) => /raffle/i.test(a.label || '') && !/ticket/i.test(a.label || ''));
+    return item && /^\d{1,2}:\d{2}$/.test(item.time) ? `${item.time} pm` : null;
+  }
+
+  // In the last 15 minutes before trivia closes.
+  function closingSoon() {
+    const e = G.event;
+    if (!e || e.status !== 'open' || !e.closes_at) return null;
+    const left = new Date(e.closes_at).getTime() - Date.now();
+    if (left <= 0 || left > 15 * 60000) return null;
+    return el('p', { class: 'notice is-soon', role: 'status', text: `Trivia closes at ${clock(e.closes_at)}. Finish up so your tickets count.` });
+  }
+
   function closesLine() {
     const e = G.event;
     return e && e.closes_at ? `Play any time before ${clock(e.closes_at)}.` : null;
@@ -853,7 +873,7 @@
     const err = app.querySelector('.joinform .err');
     if (!btn || !err) { render(); return; }
     btn.disabled = G.joinBusy;
-    btn.textContent = G.joinBusy ? 'Starting…' : 'Start playing';
+    btn.textContent = G.joinBusy ? (G.view === 'postjoin' ? 'One moment…' : 'Starting…') : (G.view === 'postjoin' ? 'Continue' : 'Start playing');
     err.textContent = G.joinError;
   }
 
@@ -893,8 +913,47 @@
       el('button', { class: 'primary', type: 'submit', disabled: G.joinBusy, text: G.joinBusy ? 'Starting…' : 'Start playing' }));
     return el('main', { class: 'shell' },
       hero(`Play trivia, win raffle tickets. ${rulesLine()}`, closesLine()),
+      closingSoon(),
       form,
       shareButton(),
+      tonight());
+  }
+
+  // After trivia closes: anyone can still send a thank-you or a photo. No raffle tickets.
+  function viewPostJoin() {
+    const input = el('input', {
+      class: 'field', id: 'name', name: 'name', type: 'text', autocomplete: 'name', autocapitalize: 'words',
+      autocorrect: 'off', spellcheck: 'false', maxlength: '40', enterkeyhint: 'go', placeholder: 'First and last name',
+    });
+    const form = el('form', { class: 'joinform', novalidate: true, onsubmit: (ev) => {
+      ev.preventDefault();
+      const name = input.value.replace(/\s+/g, ' ').trim();
+      if (name.length < 2) { G.joinError = 'Add your first and last name.'; paintJoin(); input.focus(); return; }
+      join(name);
+    } },
+      el('label', { for: 'name', text: 'Your name' }),
+      input,
+      el('p', { class: 'hint', text: 'It shows on the screens with what you send.' }),
+      el('p', { class: 'err', role: 'alert', text: G.joinError }),
+      el('button', { class: 'primary', type: 'submit', disabled: G.joinBusy, text: G.joinBusy ? 'One moment…' : 'Continue' }));
+    return el('main', { class: 'shell' },
+      bar(null),
+      el('header', { class: 'hero' },
+        el('h1', { class: 'hero-title', text: 'Thank someone tonight' }),
+        el('p', { class: 'hero-lede', text: 'Send a thank-you or a photo to the screens. Each one is approved before it goes up.' }),
+        el('p', { class: 'hero-when', text: 'Trivia has closed for tonight.' })),
+      form,
+      tonight());
+  }
+
+  function viewPosts() {
+    const open = L.posts === 'open';
+    return el('main', { class: 'shell' },
+      bar(G.player ? G.player.name : null),
+      el('header', { class: 'hero' },
+        el('h1', { class: 'hero-title', text: open ? 'Thank someone tonight' : 'Thanks for coming' }),
+        !open && el('p', { class: 'hero-lede', text: 'Thank-yous and photos have closed for tonight.' })),
+      postSection(true),
       tonight());
   }
 
@@ -951,6 +1010,7 @@
     const tickets = G.player.tickets;
     return el('main', { class: 'shell has-dock' },
       bar(`Question ${G.cursor + 1} of ${G.questions.length}`),
+      closingSoon(),
       strip(false),
       el('h1', { class: 'prompt', tabindex: '-1', text: q.prompt }),
       el('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Answers' }, opts),
@@ -996,7 +1056,8 @@
     } else if (p.claimed) {
       status = el('p', { class: 'status' }, icon('check'), el('span', { text: 'Your tickets are handed out. Good luck in the raffle.' }));
     } else {
-      const by = G.event.closes_at ? ` before ${clock(G.event.closes_at)}` : '';
+      const raffle = raffleClock();
+      const by = raffle ? ` before the raffle at ${raffle}` : '';
       status = el('p', { class: 'status' }, icon('ticket'), el('span', { text: `Show this screen to ${CONFIG.collectFrom}${by} to collect your tickets.` }));
     }
 
@@ -1013,6 +1074,7 @@
 
     return el('main', { class: 'shell' },
       bar(G.event.status === 'closed' ? 'The game has closed' : null),
+      closingSoon(),
       el('div', { class: 'ticket-wrap' }, ticket),
       waiting ? el('div', { class: 'notice' },
         `${countWord(waiting)} ${plural(waiting, 'answer is', 'answers are')} saved on this phone and still sending. Keep this page open.`,
@@ -1201,9 +1263,11 @@
         case 'compose': screen = viewCompose(); break;
         case 'soon': screen = viewSoon(); break;
         case 'join': screen = viewJoin(); break;
+        case 'postjoin': screen = viewPostJoin(); break;
+        case 'posts': screen = viewPosts(); break;
         case 'play': screen = viewPlay(); break;
         case 'ticket': screen = viewTicket(); break;
-        case 'closed': screen = viewMessage('The game has closed', `Thanks for playing. If you played earlier on this phone, your tickets are still here. Show this screen to ${CONFIG.collectFrom}.`); break;
+        case 'closed': screen = viewMessage('That\u2019s a wrap', 'Trivia, thank-yous and photos have closed for tonight. Thanks for coming.'); break;
         case 'missing': screen = viewMessage('This link is not active', 'Scan the code on the screens in the suite to find tonight\u2019s game.'); break;
         case 'broken': screen = viewMessage('The game is not set up yet', 'Tell a host this page could not reach the game.'); break;
         case 'unreachable': screen = viewMessage('No signal', 'This page cannot reach the game right now. It will keep trying.', ['Try again', boot]); break;
