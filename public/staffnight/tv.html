@@ -284,9 +284,9 @@
     showBase: 'https://wacpmyibhjefiukriwft.supabase.co',
     showKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
     showEvent: 'bcc-staff-night-2027',
-    apiBase: '',
-    apiKey: '',
-    eventId: 'demo',
+    apiBase: 'https://wacpmyibhjefiukriwft.supabase.co/rest/v1',
+    apiKey: 'sb_publishable_lr9A8AN73LgLeHtwMCh6FQ_-aNIo26O',
+    eventId: 'bcc-staff-night-2027',
     eventDate: '2027-01-05',
     timeZone: 'America/New_York',
     joinQr: [
@@ -671,10 +671,11 @@
   }
 
   function liveRows() {
-    if (!S.live || !S.room) return null;
+    if (!S.live || !S.room || !(S.room.players > 0)) return null;   // nothing to count until someone is playing
+    const tickets = Number(S.room.tickets) || 0;
     return [
       el('div', null, el('b', { text: String(S.room.players) }), el('span', { text: 'playing' })),
-      el('div', null, el('b', { text: String(S.room.tickets_earned) }), el('span', { text: plural(S.room.tickets_earned, 'ticket earned', 'tickets earned') })),
+      el('div', null, el('b', { text: String(tickets) }), el('span', { text: plural(tickets, 'ticket earned', 'tickets earned') })),
     ];
   }
 
