@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <meta name="robots" content="noindex">
-<title>Staff Night</title>
+<title>Employee Holiday Party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -67,7 +67,7 @@
   .ticket-main { position: relative; }
   .ticket .club { width: 82px; height: 88px; margin: 0 auto 12px; background-image: var(--club-ink); }
   .hero-where { font: 500 15px/1.4 var(--body); color: var(--cream-dim); max-width: 22em; text-wrap: balance; }
-  .hero-title { margin-top: 10px; font: 700 clamp(60px, 20.5vw, 92px)/.86 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
+  .hero-title { margin-top: 10px; font: 700 clamp(56px, 19vw, 86px)/1.08 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
   .hero .strip { margin-top: 26px; max-width: 300px; }
   .hero-lede { margin-top: 22px; font: 400 19px/1.45 var(--body); max-width: 21em; }
   .hero-when { margin-top: 10px; font: 500 16px/1.4 var(--body); color: var(--gold-text); }
@@ -780,7 +780,7 @@
   function openShare() { G.sharing = true; G.copied = ''; render(); }
   function closeShare() { G.sharing = false; render(); }
   async function sendLink() {
-    const data = { title: 'Staff Night trivia', text: 'Play Staff Night trivia and win raffle tickets:', url: shareUrl() };
+    const data = { title: 'Employee Holiday Party trivia', text: 'Play Employee Holiday Party trivia and win raffle tickets:', url: shareUrl() };
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     copyLink();
   }
@@ -835,7 +835,7 @@
 
   function bar(side) {
     return el('header', { class: 'bar' },
-      el('span', { class: 'bar-title has-club' }, clubLogo(), G.event ? G.event.title : 'Staff Night', isTest() && el('span', { class: 'tag', text: 'Rehearsal' })),
+      el('span', { class: 'bar-title has-club' }, clubLogo(), G.event ? G.event.title : 'Employee Holiday Party', isTest() && el('span', { class: 'tag', text: 'Rehearsal' })),
       side && el('span', { class: 'bar-side', text: side }));
   }
 
@@ -1270,7 +1270,7 @@
       screen = viewDesk();
       document.title = 'Raffle desk';
     } else {
-      document.title = (G.event && G.event.title) || 'Staff Night';
+      document.title = (G.event && G.event.title) || 'Employee Holiday Party';
       switch (L.compose && G.player ? 'compose' : G.view) {
         case 'compose': screen = viewCompose(); break;
         case 'soon': screen = viewSoon(); break;
@@ -1283,7 +1283,7 @@
         case 'missing': screen = viewMessage('This link is not active', 'Scan the code on the screens in the suite to find tonight\u2019s game.'); break;
         case 'broken': screen = viewMessage('The game is not set up yet', 'Tell a host this page could not reach the game.'); break;
         case 'unreachable': screen = viewMessage('No signal', 'This page cannot reach the game right now. It will keep trying.', ['Try again', boot]); break;
-        default: screen = el('main', { class: 'shell' }, el('p', { class: 'loading', text: 'Staff Night' }));
+        default: screen = el('main', { class: 'shell' }, el('p', { class: 'loading', text: 'Employee Holiday Party' }));
       }
     }
     const typing = document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && document.activeElement.type !== 'file' ? document.activeElement : null;
