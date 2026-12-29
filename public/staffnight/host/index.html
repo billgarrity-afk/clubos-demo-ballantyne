@@ -156,13 +156,13 @@
 
   // ---------- what each entry is ----------
   const GROUPS = [
-    ['honoree', 'Exceptional Employees'], ['guess', 'Guess Who'], ['spotlight', 'Spotlight'],
+    ['honoree', 'Exemplary Employees'], ['guess', 'Guess Who'], ['spotlight', 'Spotlight'],
     ['team', 'Team photos'], ['kudos', 'Thank-yous'],
   ];
   function describe(e) {
     const live = e.source === 'live';
     switch (e.kind) {
-      case 'honoree': return { kind: 'Exceptional Employee', who: e.name, meta: e.dept };
+      case 'honoree': return { kind: 'Exemplary Employee', who: e.name, meta: e.dept };
       case 'guess': return { kind: `Guess Who \u00b7 ${e.slot === 'baby' ? 'baby photo' : 'throwback'}`, who: e.name, meta: [e.dept, e.era].filter(Boolean).join(' \u00b7 '), text: e.body };
       case 'spotlight': return { kind: 'Spotlight', who: e.name, meta: e.dept, text: e.body };
       case 'team': return { kind: live ? 'Photo sent tonight' : 'Team photo', who: e.dept || e.name, meta: live ? `From ${e.name}` : null, text: e.body };
