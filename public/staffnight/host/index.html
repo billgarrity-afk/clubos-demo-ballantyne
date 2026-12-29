@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <meta name="robots" content="noindex">
-<title>Staff Night host</title>
+<title>Employee Holiday Party host</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -218,7 +218,7 @@
   function viewLogin() {
     const input = el('input', { class: 'field', id: 'pass', type: 'password', autocomplete: 'current-password', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', placeholder: 'Passcode' });
     return el('main', { class: 'shell' },
-      el('div', { class: 'bar' }, el('span', { class: 'bar-title' }, 'Staff Night', REHEARSAL && el('span', { class: 'tag', text: 'Rehearsal' }))),
+      el('div', { class: 'bar' }, el('span', { class: 'bar-title' }, 'Employee Holiday Party', REHEARSAL && el('span', { class: 'tag', text: 'Rehearsal' }))),
       el('h1', { class: 'big', text: 'What\u2019s in the show' }),
       el('p', { class: 'lede', text: 'Every photo and thank-you that will appear on the suite screens, in one place. Enter the host passcode to open it.' }),
       el('form', { novalidate: true, onsubmit: (ev) => { ev.preventDefault(); const v = input.value.trim(); if (v.replace(/[^a-z0-9]/gi, '').length < 8) { S.error = 'That passcode did not work.'; render(); return; } S.pass = v; store.set(PASS_KEY, v); load(false); } },
@@ -270,7 +270,7 @@
     }
 
     return el('main', { class: 'shell' },
-      el('div', { class: 'bar' }, el('span', { class: 'bar-title' }, 'Staff Night', REHEARSAL && el('span', { class: 'tag', text: 'Rehearsal' })), el('span', { class: 'bar-side', text: S.updated ? `Updated ${S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '' })),
+      el('div', { class: 'bar' }, el('span', { class: 'bar-title' }, 'Employee Holiday Party', REHEARSAL && el('span', { class: 'tag', text: 'Rehearsal' })), el('span', { class: 'bar-side', text: S.updated ? `Updated ${S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : '' })),
       el('h1', { class: 'big', text: 'What\u2019s in the show' }),
       el('p', { class: 'lede', text: 'Everything here is on the suite screens unless you remove it. A removal takes it off the screens within a few minutes, and you can put it back.' }),
       el('div', { class: 'totals' },
